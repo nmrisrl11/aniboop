@@ -88,4 +88,33 @@ test.describe("floating gallery dock, URL state, and favorites", () => {
 		await expect(page).toHaveURL(/\/$/);
 		await expect(dialog).toBeHidden();
 	});
+
+	test("tracks boops in Boopdex, persists across reload, filters series, and resets", async ({
+		page,
+	}) => {
+		await page.goto("/");
+
+		// Boop a visible mascot
+		const mascot = await getVisibleCenterButton(page, /^Boop /);
+		await mascot.click();
+
+		const boopdexTrigger = page.getByRole("button", { name: /^Boopdex: 1 of \d+ booped$/ });
+		await expect(boopdexTrigger).toBeVisible();
+
+		// Persists across reload
+		await page.reload();
+		await expect(boopdexTrigger).toBeVisible();
+
+		// Open Boopdex popover and click a series to filter the live grid
+		await boopdexTrigger.click();
+		await expect(page.getByText("First Boop")).toBeVisible();
+		await page.getByRole("button", { name: /^One Piece/ }).click();
+		await expect(page).toHaveURL(/\/\?series=one-piece$/);
+
+		// Reopen Boopdex and 2-click reset progress
+		await boopdexTrigger.click();
+		await page.getByRole("button", { name: "Reset progress" }).click();
+		await page.getByRole("button", { name: "Click again to confirm" }).click();
+		await expect(page.getByRole("button", { name: /^Boopdex: 0 of \d+ booped$/ })).toBeVisible();
+	});
 });

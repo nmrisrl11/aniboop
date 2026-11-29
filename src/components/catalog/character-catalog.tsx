@@ -1,6 +1,7 @@
 "use client";
 
 import { useMediaQuery } from "@/hooks/use-media-query";
+import { brand } from "@/lib/brand";
 import dynamic from "next/dynamic";
 import { useState } from "react";
 import { CatalogTrigger } from "./catalog-trigger";
@@ -27,6 +28,7 @@ const CatalogSearchFilter = dynamic(
 export function CharacterCatalog({
 	characters,
 	favoriteIds,
+	boopedIds,
 	open: controlledOpen,
 	onOpenChange: controlledOnOpenChange,
 	onSelectCharacter,
@@ -36,6 +38,7 @@ export function CharacterCatalog({
 }: {
 	characters: readonly CharacterCatalogEntry[];
 	favoriteIds?: ReadonlySet<string>;
+	boopedIds?: ReadonlySet<string>;
 	open?: boolean;
 	onOpenChange?: (open: boolean) => void;
 	onSelectCharacter?: (character: CharacterCatalogEntry) => void;
@@ -54,6 +57,8 @@ export function CharacterCatalog({
 		selectedSeries,
 		setSelectedSeries,
 		favoriteCount,
+		boopedCount,
+		unboopedCount,
 		catalogGroups,
 		groups,
 		characterCount,
@@ -64,6 +69,7 @@ export function CharacterCatalog({
 	} = useCharacterCatalog({
 		characters,
 		favoriteIds,
+		boopedIds,
 		open: controlledOpen,
 		onOpenChange: controlledOnOpenChange,
 	});
@@ -73,6 +79,7 @@ export function CharacterCatalog({
 	}
 
 	const shouldMountSurface = open || hasOpened;
+	const boopdexLabel = boopedCount > 0 ? brand.boopdex.boopedShort(boopedCount) : undefined;
 
 	const body = shouldMountSurface ? (
 		<>
@@ -83,6 +90,8 @@ export function CharacterCatalog({
 				selectedSeries={selectedSeries}
 				onSeriesChange={setSelectedSeries}
 				favoriteCount={favoriteCount}
+				boopedCount={boopedCount}
+				unboopedCount={unboopedCount}
 				catalogGroups={catalogGroups}
 				searchRef={searchRef}
 			/>
@@ -110,11 +119,21 @@ export function CharacterCatalog({
 			)}
 			{shouldMountSurface &&
 				(isDesktop ? (
-					<CatalogDialog open={open} onOpenChange={setOpen} countLabel={countLabel}>
+					<CatalogDialog
+						open={open}
+						onOpenChange={setOpen}
+						countLabel={countLabel}
+						boopdexLabel={boopdexLabel}
+					>
 						{body}
 					</CatalogDialog>
 				) : (
-					<CatalogDrawer open={open} onOpenChange={setOpen} countLabel={countLabel}>
+					<CatalogDrawer
+						open={open}
+						onOpenChange={setOpen}
+						countLabel={countLabel}
+						boopdexLabel={boopdexLabel}
+					>
 						{body}
 					</CatalogDrawer>
 				))}

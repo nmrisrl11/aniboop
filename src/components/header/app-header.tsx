@@ -18,6 +18,7 @@ import type { Ref } from "react";
 export function AppHeader({
 	characters,
 	favoriteIds,
+	boopedIds,
 	boopOrder,
 	onBoopOrderChange,
 	soundEnabled,
@@ -30,6 +31,7 @@ export function AppHeader({
 }: {
 	characters: readonly CharacterCatalogEntry[];
 	favoriteIds?: ReadonlySet<string>;
+	boopedIds?: ReadonlySet<string>;
 	boopOrder: BoopOrder;
 	onBoopOrderChange: (order: BoopOrder) => void;
 	soundEnabled: boolean;
@@ -63,6 +65,7 @@ export function AppHeader({
 				<CharacterCatalog
 					characters={characters}
 					favoriteIds={favoriteIds}
+					boopedIds={boopedIds}
 					open={catalogOpen}
 					onOpenChange={onCatalogOpenChange}
 					onSelectCharacter={onSelectCharacter}

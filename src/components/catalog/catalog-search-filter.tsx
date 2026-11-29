@@ -7,6 +7,8 @@ import {
 	SelectContent,
 	SelectGroup,
 	SelectItem,
+	SelectLabel,
+	SelectSeparator,
 	SelectTrigger,
 	SelectValue,
 } from "@/components/ui/select";
@@ -24,6 +26,8 @@ export function CatalogSearchFilter({
 	selectedSeries,
 	onSeriesChange,
 	favoriteCount = 0,
+	boopedCount = 0,
+	unboopedCount = 0,
 	catalogGroups,
 	searchRef,
 }: {
@@ -33,6 +37,8 @@ export function CatalogSearchFilter({
 	selectedSeries: string;
 	onSeriesChange: (series: string) => void;
 	favoriteCount?: number;
+	boopedCount?: number;
+	unboopedCount?: number;
 	catalogGroups: readonly CatalogGroup[];
 	searchRef: RefObject<HTMLInputElement | null>;
 }) {
@@ -87,12 +93,22 @@ export function CatalogSearchFilter({
 						className="max-w-(--radix-select-content-available-width) motion-reduce:animate-none"
 					>
 						<SelectGroup>
+							<SelectLabel>{copy.collectionGroup}</SelectLabel>
 							<SelectItem value="all">{copy.allSeries}</SelectItem>
 							{favoriteCount > 0 && (
 								<SelectItem value="favorites">
 									{copy.favorites} ({favoriteCount})
 								</SelectItem>
 							)}
+							{boopedCount > 0 && unboopedCount > 0 && (
+								<SelectItem value="unbooped">
+									{copy.unbooped} ({unboopedCount})
+								</SelectItem>
+							)}
+						</SelectGroup>
+						<SelectSeparator />
+						<SelectGroup>
+							<SelectLabel>{copy.seriesGroup}</SelectLabel>
 							{catalogGroups.map(({ series, members }) => (
 								<SelectItem key={series} value={series}>
 									{series} ({members.length})

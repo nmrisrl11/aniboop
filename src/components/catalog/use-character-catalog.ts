@@ -10,11 +10,13 @@ const SEARCH_DELAY_MS = 150;
 export function useCharacterCatalog({
 	characters,
 	favoriteIds,
+	boopedIds,
 	open: controlledOpen,
 	onOpenChange: controlledOnOpenChange,
 }: {
 	characters: readonly CharacterCatalogEntry[];
 	favoriteIds?: ReadonlySet<string>;
+	boopedIds?: ReadonlySet<string>;
 	open?: boolean;
 	onOpenChange?: (open: boolean) => void;
 }) {
@@ -93,14 +95,33 @@ export function useCharacterCatalog({
 		return count;
 	}, [characters, favoriteIds]);
 
+	const boopedCount = useMemo(() => {
+		if (!boopedIds || boopedIds.size === 0) return 0;
+		let count = 0;
+		for (const character of characters) {
+			if (boopedIds.has(character.id)) count += 1;
+		}
+		return count;
+	}, [characters, boopedIds]);
+
+	const unboopedCount = Math.max(0, characters.length - boopedCount);
+
 	const activeSeries =
-		selectedSeries === "favorites" && favoriteCount === 0 ? "all" : selectedSeries;
+		(selectedSeries === "favorites" && favoriteCount === 0) ||
+		(selectedSeries === "unbooped" && (boopedCount === 0 || unboopedCount === 0))
+			? "all"
+			: selectedSeries;
 
 	const { groups, matchCount } = useMemo(() => {
 		const groups: CatalogGroup[] = [];
 		let matchCount = 0;
 		for (const group of catalogGroups) {
-			if (activeSeries !== "all" && activeSeries !== "favorites" && group.series !== activeSeries) {
+			if (
+				activeSeries !== "all" &&
+				activeSeries !== "favorites" &&
+				activeSeries !== "unbooped" &&
+				group.series !== activeSeries
+			) {
 				continue;
 			}
 
@@ -112,7 +133,9 @@ export function useCharacterCatalog({
 			const members =
 				activeSeries === "favorites"
 					? queryMembers.filter(({ character }) => favoriteIds?.has(character.id) ?? false)
-					: queryMembers;
+					: activeSeries === "unbooped"
+						? queryMembers.filter(({ character }) => !(boopedIds?.has(character.id) ?? false))
+						: queryMembers;
 
 			if (members.length === 0) continue;
 
@@ -120,7 +143,7 @@ export function useCharacterCatalog({
 			matchCount += members.length;
 		}
 		return { groups, matchCount };
-	}, [catalogGroups, appliedQuery, activeSeries, favoriteIds]);
+	}, [catalogGroups, appliedQuery, activeSeries, favoriteIds, boopedIds]);
 
 	const characterCount = characters.length;
 	const countLabel =
@@ -152,6 +175,8 @@ export function useCharacterCatalog({
 		selectedSeries: activeSeries,
 		setSelectedSeries,
 		favoriteCount,
+		boopedCount,
+		unboopedCount,
 		catalogGroups,
 		groups,
 		characterCount,

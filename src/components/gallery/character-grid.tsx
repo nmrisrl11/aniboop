@@ -57,7 +57,7 @@ const CharacterTile = memo(function CharacterTile({
 	boopOrder: BoopOrder;
 	isFavorite: boolean;
 	highlighted: boolean;
-	onReact?: (reaction: Reaction) => void;
+	onReact?: (reaction: Reaction, characterId: string) => void;
 	onSelectCharacter?: (character: GalleryCharacter) => void;
 	onToggleFavorite?: (id: string) => void;
 }) {
@@ -133,6 +133,13 @@ const CharacterTile = memo(function CharacterTile({
 		};
 	}, []);
 
+	const handleReact = useCallback(
+		(reaction: Reaction) => {
+			onReact?.(reaction, character.id);
+		},
+		[onReact, character.id],
+	);
+
 	return (
 		<div
 			className={cn(
@@ -169,7 +176,7 @@ const CharacterTile = memo(function CharacterTile({
 								"animate-in duration-200 ease-out fade-in motion-reduce:animate-none",
 						)}
 						mode={boopOrder}
-						onReact={onReact}
+						onReact={onReact ? handleReact : undefined}
 						dragThreshold={DRAG_THRESHOLD}
 						tabIndex={visibility === "focusable" ? 0 : -1}
 						trackPointer={!isMoving}
@@ -238,7 +245,7 @@ export function CharacterGrid({
 	boopOrder: BoopOrder;
 	favoriteIds?: ReadonlySet<string>;
 	initialIndex?: number;
-	onReact?: (reaction: Reaction) => void;
+	onReact?: (reaction: Reaction, characterId: string) => void;
 	onSelectCharacter?: (character: GalleryCharacter) => void;
 	onToggleFavorite?: (id: string) => void;
 }) {

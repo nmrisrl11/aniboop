@@ -1,5 +1,6 @@
 "use client";
 
+import { BoopdexPanel } from "@/components/gallery/boopdex-panel";
 import { CharacterGrid, type CharacterGridHandle } from "@/components/gallery/character-grid";
 import { GalleryDock } from "@/components/gallery/gallery-dock";
 import { AppHeader } from "@/components/header/app-header";
@@ -10,9 +11,11 @@ import {
 	type GalleryCharacter,
 } from "@/data/characters";
 import { useBoopOrder } from "@/hooks/use-boop-order";
+import { useBoopdex } from "@/hooks/use-boopdex";
 import { useFavorites } from "@/hooks/use-favorites";
 import { useReactionSound } from "@/hooks/use-reaction-sound";
 import { brand } from "@/lib/brand";
+import type { Reaction } from "@/lib/mascot-sprites";
 import {
 	CHARACTER_QUERY_KEY,
 	SERIES_QUERY_KEY,
@@ -92,6 +95,7 @@ export function Gallery({ catalog }: { catalog: readonly CatalogCharacter[] }) {
 		[seriesOptions],
 	);
 	const { boopOrder, setBoopOrder } = useBoopOrder();
+	const { totalBoops, boopedIds, recordBoop, resetBoopdex } = useBoopdex();
 	const { favoriteIds, toggleFavorite } = useFavorites();
 	const [selectedCharacter, setSelectedCharacter] = useState<GalleryCharacter | null>(null);
 	const [selectedSeriesSlug, setSelectedSeriesSlug] = useState<string | null>(null);
@@ -218,6 +222,14 @@ export function Gallery({ catalog }: { catalog: readonly CatalogCharacter[] }) {
 		void setCharacterQueryRef.current?.(pick.id, { history: isReroll ? "replace" : "push" });
 	}, [visibleCharacters]);
 
+	const handleCharacterReact = useCallback(
+		(reaction: Reaction, characterId: string) => {
+			playReactionSound(reaction);
+			recordBoop(characterId);
+		},
+		[playReactionSound, recordBoop],
+	);
+
 	const handleSelectFromCatalog = useCallback((character: GalleryCharacter) => {
 		setCatalogOpen(false);
 		setOpenedFromCatalog(true);
@@ -301,6 +313,7 @@ export function Gallery({ catalog }: { catalog: readonly CatalogCharacter[] }) {
 			<AppHeader
 				characters={characters}
 				favoriteIds={favoriteIds}
+				boopedIds={boopedIds}
 				boopOrder={boopOrder}
 				onBoopOrderChange={setBoopOrder}
 				soundEnabled={soundEnabled}
@@ -327,7 +340,7 @@ export function Gallery({ catalog }: { catalog: readonly CatalogCharacter[] }) {
 					boopOrder={boopOrder}
 					favoriteIds={favoriteIds}
 					initialIndex={activeFavoritesOnly || selectedSeries ? undefined : initialGridIndex}
-					onReact={playReactionSound}
+					onReact={handleCharacterReact}
 					onSelectCharacter={handleSelectFromGrid}
 					onToggleFavorite={handleToggleFavorite}
 				/>
@@ -340,6 +353,14 @@ export function Gallery({ catalog }: { catalog: readonly CatalogCharacter[] }) {
 					favoritesOnly={activeFavoritesOnly}
 					onFavoritesToggle={handleFavoritesToggle}
 					onSurpriseMe={handleSurpriseMe}
+				/>
+				<BoopdexPanel
+					characters={characters}
+					seriesOptions={seriesOptions}
+					boopedIds={boopedIds}
+					totalBoops={totalBoops}
+					onSelectSeries={handleSeriesChange}
+					onReset={resetBoopdex}
 				/>
 			</main>
 			{selectedCharacter !== null && (

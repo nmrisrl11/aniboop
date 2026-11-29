@@ -18,12 +18,14 @@ export function CatalogDrawer({
 	onOpenChange,
 	trigger,
 	countLabel,
+	boopdexLabel,
 	children,
 }: {
 	open: boolean;
 	onOpenChange: (open: boolean) => void;
 	trigger?: ReactNode;
 	countLabel: string;
+	boopdexLabel?: string;
 	children: ReactNode;
 }) {
 	return (
@@ -36,9 +38,15 @@ export function CatalogDrawer({
 						<span
 							role="status"
 							aria-atomic="true"
-							className="rounded-full bg-muted px-2.5 py-1 text-xs font-medium whitespace-nowrap text-muted-foreground tabular-nums"
+							className="inline-flex items-center gap-2 rounded-full bg-muted px-2.5 py-1 text-xs font-medium whitespace-nowrap text-muted-foreground tabular-nums"
 						>
-							{countLabel}
+							<span>{countLabel}</span>
+							{boopdexLabel && (
+								<>
+									<span aria-hidden="true" className="h-3 w-px bg-border" />
+									<span className="font-semibold text-primary">{boopdexLabel}</span>
+								</>
+							)}
 						</span>
 					</div>
 					<DrawerDescription>{copy.catalogDescription}</DrawerDescription>

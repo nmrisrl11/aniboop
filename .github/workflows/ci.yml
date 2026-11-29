@@ -184,8 +184,9 @@ jobs:
       - name: Unpack prebuilt Vercel artifact
         run: tar -xf vercel-prebuilt.tar && rm -f vercel-prebuilt.tar
 
-      # Upload the prebuilt production artifact directly to Vercel without running a remote build.
-      # Guard against transient Vercel CLI upload/polling hangs with a 3-minute per-attempt timeout and 1 automatic retry.
+      # Upload the prebuilt production artifact directly to Vercel as a single compressed archive
+      # (`--archive=tgz`) to avoid parallel file-upload socket hangs on GitHub Actions runners,
+      # guarded by a 90s per-attempt timeout and 1 automatic retry.
       - name: Deploy prebuilt artifact to Vercel
         id: deploy
         env:
@@ -197,7 +198,7 @@ jobs:
           for attempt in 1 2; do
             echo "Deploying prebuilt artifact to Vercel (attempt ${attempt}/2)..."
             set +e
-            URL=$(timeout 180s npx --yes vercel@latest deploy --prebuilt --prod --yes --token="$VERCEL_TOKEN")
+            URL=$(timeout 90s npx --yes vercel@latest deploy --prebuilt --prod --yes --archive=tgz --token="$VERCEL_TOKEN")
             STATUS=$?
             set -e
             if [ "$STATUS" -eq 0 ] && [[ "$URL" == https://* ]]; then

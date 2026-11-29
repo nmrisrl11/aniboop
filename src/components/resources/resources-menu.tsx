@@ -17,12 +17,19 @@ import {
 	ChevronDownIcon,
 	CoffeeIcon,
 	LayersIcon,
+	MessageSquarePlusIcon,
 	SparklesIcon,
 } from "lucide-react";
 import type { ComponentProps } from "react";
 
 const copy = brand.resources;
-const resourceKeys = ["repository", "support", "upvote", "stackinfolio"] as const;
+const resourceKeys = [
+	"repository",
+	"support",
+	"upvote",
+	"stackinfolio",
+	"requestCharacter",
+] as const;
 
 function GitHubMark({ className, ...props }: ComponentProps<"svg">) {
 	return (
@@ -48,6 +55,7 @@ const icons = {
 	support: CoffeeIcon,
 	upvote: ArrowBigUpIcon,
 	stackinfolio: LayersIcon,
+	requestCharacter: MessageSquarePlusIcon,
 };
 
 export function ResourcesMenu({ triggerClassName }: { triggerClassName?: string } = {}) {

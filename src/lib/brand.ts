@@ -51,8 +51,11 @@ export const brand = {
 		characterCount: (count: number) => `${count} ${count === 1 ? "character" : "characters"}`,
 		matchCount: (count: number) => `${count} ${count === 1 ? "match" : "matches"}`,
 		noCatalogResults: "No characters found",
-		catalogSearchHint: "Try a different name or reset your filters.",
+		noCatalogResultsFor: (query: string) => `No match for “${query}”`,
+		catalogSearchHint:
+			"Try a different name, reset your filters, or suggest it for the next batch.",
 		resetSearch: "Reset search",
+		requestCharacter: "Request a character",
 		viewAndDownload: "View & download",
 	},
 	characterDetails: {
@@ -167,6 +170,11 @@ export const brand = {
 				description: "Explore the project showcase and stack.",
 				href: "https://www.stackinfolio.dev/nmrisrl11/projects/aniboop",
 			},
+			requestCharacter: {
+				label: "Request a character",
+				description: "Suggest an anime character or series to add.",
+				href: "https://github.com/nmrisrl11/aniboop/issues/new?template=character-request.yml",
+			},
 		},
 	},
 	statusPages: {
@@ -193,3 +201,14 @@ export const brand = {
 		"Explore a pannable gallery of chibi anime characters. Boop mascots to see them react, or search the catalog by character name or anime series.",
 	keywords: ["chibi anime characters", "anime mascots", "interactive character gallery"],
 };
+
+export function getCharacterRequestUrl(query?: string): string {
+	const url = new URL(`${brand.repositoryUrl}/issues/new`);
+	url.searchParams.set("template", "character-request.yml");
+	const trimmed = query?.trim();
+	if (trimmed) {
+		url.searchParams.set("title", `Character request: ${trimmed}`);
+		url.searchParams.set("character", trimmed);
+	}
+	return url.toString();
+}

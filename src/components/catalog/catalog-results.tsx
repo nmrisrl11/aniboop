@@ -2,9 +2,9 @@
 
 import { Button } from "@/components/ui/button";
 import type { CatalogGroup, CharacterCatalogEntry } from "./types";
-import { brand } from "@/lib/brand";
+import { brand, getCharacterRequestUrl } from "@/lib/brand";
 import { cn } from "@/lib/utils";
-import { ChevronRightIcon } from "lucide-react";
+import { ArrowUpRightIcon, ChevronRightIcon, SearchXIcon } from "lucide-react";
 import Image from "next/image";
 import { memo, type RefObject } from "react";
 
@@ -15,14 +15,18 @@ export const CatalogResults = memo(function CatalogResults({
 	resultsRef,
 	onSelect,
 	onResetFilters,
+	searchQuery,
 	actionLabel = brand.characterDetails.viewAndDownload,
 }: {
 	groups: readonly CatalogGroup[];
 	resultsRef: RefObject<HTMLDivElement | null>;
 	onSelect?: (character: CharacterCatalogEntry) => void;
 	onResetFilters: () => void;
+	searchQuery?: string;
 	actionLabel?: string;
 }) {
+	const trimmedQuery = searchQuery?.trim() ?? "";
+
 	return (
 		<div
 			ref={resultsRef}
@@ -32,12 +36,47 @@ export const CatalogResults = memo(function CatalogResults({
 			className="catalog-scrollbar min-h-0 flex-1 scrollbar-gutter-stable overflow-y-auto overscroll-contain px-4 py-4 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring sm:px-6 sm:py-5"
 		>
 			{groups.length === 0 ? (
-				<div className="flex min-h-36 flex-col items-center justify-center gap-2 py-4 text-center">
-					<p className="text-sm font-semibold">{copy.noCatalogResults}</p>
-					<p className="text-sm text-muted-foreground">{copy.catalogSearchHint}</p>
-					<Button variant="outline" onClick={onResetFilters} className="mt-1">
-						{copy.resetSearch}
-					</Button>
+				<div className="flex min-h-full flex-col items-center justify-center px-4 pt-6 pb-12 text-center">
+					<div
+						aria-hidden="true"
+						className="flex size-16 items-center justify-center rounded-2xl border border-dashed border-border bg-muted/40 text-primary/80 corner-squircle squircle:rounded-[32px]"
+					>
+						<SearchXIcon className="size-6" />
+					</div>
+					<p className="mt-4 max-w-sm font-heading text-lg font-bold tracking-tight wrap-break-word text-foreground">
+						{trimmedQuery ? copy.noCatalogResultsFor(trimmedQuery) : copy.noCatalogResults}
+					</p>
+					<p className="mt-1.5 max-w-sm text-sm leading-relaxed text-balance text-muted-foreground">
+						{copy.catalogSearchHint}
+					</p>
+					<div className="mt-5 flex flex-wrap items-center justify-center gap-2">
+						<Button
+							asChild
+							variant="secondary"
+							className="group h-9 gap-1.5 px-3.5 text-xs font-semibold transition-[transform,background-color] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] active:scale-[0.97] motion-reduce:transition-none motion-reduce:active:scale-100"
+						>
+							<a
+								href={getCharacterRequestUrl(trimmedQuery)}
+								target="_blank"
+								rel="noopener noreferrer"
+							>
+								<span>{copy.requestCharacter}</span>
+								<ArrowUpRightIcon
+									className="size-3.5 opacity-75 transition-[transform,opacity] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] motion-reduce:transition-none pointer-fine:group-hover:translate-x-0.5 pointer-fine:group-hover:-translate-y-0.5 pointer-fine:group-hover:opacity-100 motion-reduce:pointer-fine:group-hover:translate-x-0 motion-reduce:pointer-fine:group-hover:translate-y-0"
+									aria-hidden="true"
+								/>
+								<span className="sr-only"> (opens in a new tab)</span>
+							</a>
+						</Button>
+						<Button
+							type="button"
+							variant="ghost"
+							onClick={onResetFilters}
+							className="h-9 px-3.5 text-xs font-medium text-muted-foreground transition-[transform,color,background-color] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] active:scale-[0.97] motion-reduce:transition-none motion-reduce:active:scale-100"
+						>
+							{copy.resetSearch}
+						</Button>
+					</div>
 				</div>
 			) : (
 				<div className="flex flex-col gap-5 sm:gap-6">

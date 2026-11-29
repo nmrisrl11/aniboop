@@ -89,6 +89,7 @@ export function CharacterCatalog({
 				resultsRef={resultsRef}
 				onSelect={onSelectCharacter}
 				onResetFilters={resetFilters}
+				searchQuery={searchQuery}
 				actionLabel={actionLabel}
 			/>
 		</>

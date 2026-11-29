@@ -48,4 +48,28 @@ test.describe("character catalog", () => {
 		await expect(page).toHaveURL(/\/\?character=naruto$/);
 		await expect(page.getByRole("heading", { name: "Naruto Uzumaki" })).toBeVisible();
 	});
+
+	test("jumps to a character in the grid from Catalog without opening details", async ({
+		page,
+	}) => {
+		await page.goto("/");
+
+		// Wait for gallery hydration before invoking the Catalog shortcut
+		await getVisibleCenterButton(page, /^Add to favorites: /);
+
+		await page.keyboard.press("Control+k");
+		const dialog = page.getByRole("dialog");
+		await expect(dialog).toBeVisible();
+
+		const searchInput = dialog.getByRole("textbox", { name: "Search catalog" });
+		await searchInput.fill("Tetsuya Kuroko");
+
+		const jumpButton = dialog.getByRole("button", { name: "Jump to in grid: Tetsuya Kuroko" });
+		await expect(jumpButton).toBeVisible();
+		await jumpButton.click();
+
+		await expect(dialog).toBeHidden();
+		await expect(page).toHaveURL(/\/$/);
+		await expect(page.getByRole("button", { name: "Tetsuya Kuroko" }).first()).toBeVisible();
+	});
 });

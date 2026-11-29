@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button";
 import type { CatalogGroup, CharacterCatalogEntry } from "./types";
 import { brand, getCharacterRequestUrl } from "@/lib/brand";
 import { cn } from "@/lib/utils";
-import { ArrowUpRightIcon, ChevronRightIcon, SearchXIcon } from "lucide-react";
+import { ArrowUpRightIcon, ChevronRightIcon, LocateFixedIcon, SearchXIcon } from "lucide-react";
 import Image from "next/image";
 import { memo, type RefObject } from "react";
 
@@ -14,6 +14,7 @@ export const CatalogResults = memo(function CatalogResults({
 	groups,
 	resultsRef,
 	onSelect,
+	onJumpToCharacter,
 	onResetFilters,
 	searchQuery,
 	actionLabel = brand.characterDetails.viewAndDownload,
@@ -21,6 +22,7 @@ export const CatalogResults = memo(function CatalogResults({
 	groups: readonly CatalogGroup[];
 	resultsRef: RefObject<HTMLDivElement | null>;
 	onSelect?: (character: CharacterCatalogEntry) => void;
+	onJumpToCharacter?: (character: CharacterCatalogEntry) => void;
 	onResetFilters: () => void;
 	searchQuery?: string;
 	actionLabel?: string;
@@ -95,11 +97,14 @@ export const CatalogResults = memo(function CatalogResults({
 								{members.map(({ character }) => {
 									const { id, name, preview } = character;
 									return (
-										<li key={id}>
+										<li
+											key={id}
+											className="flex min-w-0 items-center rounded-xl bg-muted/60 transition-colors duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] corner-squircle hover:bg-muted motion-reduce:transition-none squircle:rounded-3xl"
+										>
 											<button
 												type="button"
 												onClick={() => onSelect?.(character)}
-												className="group flex w-full min-w-0 items-center justify-between gap-2.5 rounded-xl bg-muted/60 p-2 text-left transition-all duration-160 ease-out corner-squircle hover:bg-muted focus-visible:outline-2 focus-visible:outline-ring active:scale-[0.98] motion-reduce:transition-none motion-reduce:active:scale-100 squircle:rounded-3xl"
+												className="group flex min-w-0 flex-1 items-center justify-between gap-2.5 rounded-xl p-2 text-left transition-transform duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] corner-squircle focus-visible:outline-2 focus-visible:outline-ring active:scale-[0.98] motion-reduce:transition-none motion-reduce:active:scale-100 squircle:rounded-3xl"
 												aria-label={`${actionLabel}: ${name}`}
 												title={`${actionLabel}: ${name}`}
 											>
@@ -111,17 +116,30 @@ export const CatalogResults = memo(function CatalogResults({
 														width={36}
 														height={36}
 														unoptimized
-														className="aspect-square size-9 shrink-0 rounded-lg bg-card transition-transform duration-160 ease-out corner-squircle group-hover:scale-105 motion-reduce:transition-none motion-reduce:group-hover:scale-100 squircle:rounded-xl"
+														className="aspect-square size-9 shrink-0 rounded-lg bg-card transition-transform duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] corner-squircle group-hover:scale-105 motion-reduce:transition-none motion-reduce:group-hover:scale-100 squircle:rounded-xl"
 													/>
 													<span className="truncate text-sm font-semibold transition-colors group-hover:text-primary motion-reduce:transition-none">
 														{name}
 													</span>
 												</div>
-												<ChevronRightIcon
-													className="size-4 shrink-0 text-muted-foreground/60 transition-all duration-160 ease-out group-hover:translate-x-0.5 group-hover:text-foreground motion-reduce:transition-none motion-reduce:group-hover:translate-x-0"
-													aria-hidden="true"
-												/>
+												{!onJumpToCharacter && (
+													<ChevronRightIcon
+														className="size-4 shrink-0 text-muted-foreground/60 transition-[transform,color] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] group-hover:translate-x-0.5 group-hover:text-foreground motion-reduce:transition-none motion-reduce:group-hover:translate-x-0"
+														aria-hidden="true"
+													/>
+												)}
 											</button>
+											{onJumpToCharacter && (
+												<button
+													type="button"
+													onClick={() => onJumpToCharacter(character)}
+													aria-label={`${copy.jumpToGrid}: ${name}`}
+													title={copy.jumpToGrid}
+													className="mr-1.5 flex size-8 shrink-0 items-center justify-center rounded-lg text-muted-foreground transition-[transform,color,background-color] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] corner-squircle hover:bg-card hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring active:scale-90 motion-reduce:transition-none motion-reduce:active:scale-100 squircle:rounded-xl"
+												>
+													<LocateFixedIcon className="size-3.5" aria-hidden="true" />
+												</button>
+											)}
 										</li>
 									);
 								})}

@@ -1,6 +1,6 @@
 "use client";
 
-import { CharacterGrid } from "@/components/gallery/character-grid";
+import { CharacterGrid, type CharacterGridHandle } from "@/components/gallery/character-grid";
 import { GalleryDock } from "@/components/gallery/gallery-dock";
 import { AppHeader } from "@/components/header/app-header";
 import { SplashScreen } from "@/components/splash/splash-screen";
@@ -96,9 +96,11 @@ export function Gallery({ catalog }: { catalog: readonly CatalogCharacter[] }) {
 	const [selectedCharacter, setSelectedCharacter] = useState<GalleryCharacter | null>(null);
 	const [selectedSeriesSlug, setSelectedSeriesSlug] = useState<string | null>(null);
 	const [favoritesOnly, setFavoritesOnly] = useState(false);
+	const [initialGridIndex, setInitialGridIndex] = useState<number | undefined>(undefined);
 	const [catalogOpen, setCatalogOpen] = useState(false);
 	const [openedFromCatalog, setOpenedFromCatalog] = useState(false);
 	const headerLogoRef = useRef<HTMLSpanElement>(null);
+	const gridRef = useRef<CharacterGridHandle>(null);
 	const selectedCharacterIdRef = useRef<string | null>(null);
 	const lastRandomIdRef = useRef<string | null>(null);
 	const setCharacterQueryRef = useRef<SetQueryValue | null>(null);
@@ -171,6 +173,7 @@ export function Gallery({ catalog }: { catalog: readonly CatalogCharacter[] }) {
 	);
 
 	const handleSeriesChange = useCallback((seriesSlug: string | null) => {
+		setInitialGridIndex(undefined);
 		setFavoritesOnly(false);
 		setSelectedSeriesSlug(seriesSlug);
 		void setSeriesQueryRef.current?.(seriesSlug, { history: "push" });
@@ -178,6 +181,7 @@ export function Gallery({ catalog }: { catalog: readonly CatalogCharacter[] }) {
 
 	const handleFavoritesToggle = useCallback(() => {
 		const next = !activeFavoritesOnly;
+		setInitialGridIndex(undefined);
 		setFavoritesOnly(next);
 		if (next) {
 			setSelectedSeriesSlug(null);
@@ -220,6 +224,30 @@ export function Gallery({ catalog }: { catalog: readonly CatalogCharacter[] }) {
 		setSelectedCharacter(character);
 		void setCharacterQueryRef.current?.(character.id, { history: "push" });
 	}, []);
+
+	const handleJumpToCharacter = useCallback(
+		(character: GalleryCharacter) => {
+			setCatalogOpen(false);
+			setSelectedCharacter(null);
+			setOpenedFromCatalog(false);
+			void setCharacterQueryRef.current?.(null, { history: "replace" });
+
+			const visibleIndex = visibleCharacters.findIndex((entry) => entry.id === character.id);
+			if (visibleIndex !== -1) {
+				gridRef.current?.jumpToIndex(visibleIndex);
+				return;
+			}
+
+			const fullIndex = characters.findIndex((entry) => entry.id === character.id);
+			if (fullIndex === -1) return;
+
+			setFavoritesOnly(false);
+			setSelectedSeriesSlug(null);
+			setInitialGridIndex(fullIndex);
+			void setSeriesQueryRef.current?.(null, { history: "replace" });
+		},
+		[characters, visibleCharacters],
+	);
 
 	const handleSelectFromGrid = useCallback((character: GalleryCharacter) => {
 		setCatalogOpen(false);
@@ -279,6 +307,7 @@ export function Gallery({ catalog }: { catalog: readonly CatalogCharacter[] }) {
 				catalogOpen={catalogOpen}
 				onCatalogOpenChange={handleCatalogOpenChange}
 				onSelectCharacter={handleSelectFromCatalog}
+				onJumpToCharacter={handleJumpToCharacter}
 				logoRef={headerLogoRef}
 			/>
 			<main
@@ -291,10 +320,12 @@ export function Gallery({ catalog }: { catalog: readonly CatalogCharacter[] }) {
 					{brand.galleryHeading}
 				</h2>
 				<CharacterGrid
+					ref={gridRef}
 					key={activeFavoritesOnly ? "favorites" : (selectedSeries?.slug ?? "all")}
 					characters={visibleCharacters}
 					boopOrder={boopOrder}
 					favoriteIds={favoriteIds}
+					initialIndex={activeFavoritesOnly || selectedSeries ? undefined : initialGridIndex}
 					onReact={playReactionSound}
 					onSelectCharacter={handleSelectFromGrid}
 					onToggleFavorite={handleToggleFavorite}

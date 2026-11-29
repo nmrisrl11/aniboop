@@ -56,6 +56,7 @@ export const brand = {
 			"Try a different name, reset your filters, or suggest it for the next batch.",
 		resetSearch: "Reset search",
 		requestCharacter: "Request a character",
+		jumpToGrid: "Jump to in grid",
 		viewAndDownload: "View & download",
 	},
 	characterDetails: {

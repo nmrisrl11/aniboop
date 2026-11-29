@@ -30,6 +30,7 @@ export function CharacterCatalog({
 	open: controlledOpen,
 	onOpenChange: controlledOnOpenChange,
 	onSelectCharacter,
+	onJumpToCharacter,
 	hideTrigger = false,
 	actionLabel,
 }: {
@@ -38,6 +39,7 @@ export function CharacterCatalog({
 	open?: boolean;
 	onOpenChange?: (open: boolean) => void;
 	onSelectCharacter?: (character: CharacterCatalogEntry) => void;
+	onJumpToCharacter?: (character: CharacterCatalogEntry) => void;
 	hideTrigger?: boolean;
 	actionLabel?: string;
 }) {
@@ -88,6 +90,7 @@ export function CharacterCatalog({
 				groups={groups}
 				resultsRef={resultsRef}
 				onSelect={onSelectCharacter}
+				onJumpToCharacter={onJumpToCharacter}
 				onResetFilters={resetFilters}
 				searchQuery={searchQuery}
 				actionLabel={actionLabel}

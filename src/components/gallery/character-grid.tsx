@@ -8,16 +8,34 @@ import { decodeImage, isImageDecoded } from "@/lib/image-decode";
 import type { Reaction } from "@/lib/mascot-sprites";
 import { cn } from "@/lib/utils";
 import { HeartIcon, Maximize2Icon } from "lucide-react";
-import { memo, useCallback, useEffect, useState } from "react";
-import ThiingsGrid, { DRAG_THRESHOLD, type ItemConfig } from "./thiings-grid";
+import {
+	memo,
+	useCallback,
+	useEffect,
+	useImperativeHandle,
+	useMemo,
+	useRef,
+	useState,
+	type Ref,
+} from "react";
+import ThiingsGrid, {
+	DRAG_THRESHOLD,
+	getPositionForItemIndex,
+	type ItemConfig,
+} from "./thiings-grid";
 
 const GRID_SIZE = 252;
 const PREVIEW_SIZE = 168;
 const LOADER_FADE_MS = 220;
+const HIGHLIGHT_DURATION_MS = 1400;
 const MIN_VISIBLE_RATIO = 0.01;
 const MIN_FOCUS_RATIO = 0.5;
 type TileVisibility = "outside" | "partial" | "focusable";
 type DecodeState = { url: string; status: "cached" | "loaded" | "failed" };
+
+export type CharacterGridHandle = {
+	jumpToIndex: (index: number) => void;
+};
 
 const visibilityCallbacks = new WeakMap<Element, (entry: IntersectionObserverEntry) => void>();
 let tileObserver: IntersectionObserver | undefined;
@@ -28,6 +46,7 @@ const CharacterTile = memo(function CharacterTile({
 	isMoving,
 	boopOrder,
 	isFavorite,
+	highlighted,
 	onReact,
 	onSelectCharacter,
 	onToggleFavorite,
@@ -37,6 +56,7 @@ const CharacterTile = memo(function CharacterTile({
 	isMoving: boolean;
 	boopOrder: BoopOrder;
 	isFavorite: boolean;
+	highlighted: boolean;
 	onReact?: (reaction: Reaction) => void;
 	onSelectCharacter?: (character: GalleryCharacter) => void;
 	onToggleFavorite?: (id: string) => void;
@@ -114,7 +134,12 @@ const CharacterTile = memo(function CharacterTile({
 	}, []);
 
 	return (
-		<div className="group/tile absolute inset-2 flex flex-col items-center justify-center gap-2 rounded-3xl border bg-card px-4 py-2.5 text-card-foreground shadow-xs corner-squircle squircle:rounded-[44px]">
+		<div
+			className={cn(
+				"group/tile absolute inset-2 flex flex-col items-center justify-center gap-2 rounded-3xl border bg-card px-4 py-2.5 text-card-foreground shadow-xs transition-[box-shadow,border-color] duration-300 ease-out corner-squircle motion-reduce:transition-none squircle:rounded-[44px]",
+				highlighted && "border-primary/50 ring-2 ring-primary/70",
+			)}
+		>
 			{showLoader && (
 				<div
 					aria-hidden="true"
@@ -199,20 +224,65 @@ const CharacterTile = memo(function CharacterTile({
 });
 
 export function CharacterGrid({
+	ref,
 	characters,
 	boopOrder,
 	favoriteIds,
+	initialIndex,
 	onReact,
 	onSelectCharacter,
 	onToggleFavorite,
 }: {
+	ref?: Ref<CharacterGridHandle>;
 	characters: readonly GalleryCharacter[];
 	boopOrder: BoopOrder;
 	favoriteIds?: ReadonlySet<string>;
+	initialIndex?: number;
 	onReact?: (reaction: Reaction) => void;
 	onSelectCharacter?: (character: GalleryCharacter) => void;
 	onToggleFavorite?: (id: string) => void;
 }) {
+	const gridRef = useRef<ThiingsGrid>(null);
+	const highlightTimerRef = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+	const [highlightedIndex, setHighlightedIndex] = useState<number | null>(() =>
+		initialIndex !== undefined ? initialIndex : null,
+	);
+
+	const scheduleClearHighlight = useCallback(() => {
+		clearTimeout(highlightTimerRef.current);
+		highlightTimerRef.current = setTimeout(() => {
+			setHighlightedIndex(null);
+		}, HIGHLIGHT_DURATION_MS);
+	}, []);
+
+	useEffect(() => {
+		if (initialIndex !== undefined) {
+			scheduleClearHighlight();
+		}
+		return () => {
+			clearTimeout(highlightTimerRef.current);
+		};
+	}, [initialIndex, scheduleClearHighlight]);
+
+	const initialPosition = useMemo(() => {
+		if (initialIndex === undefined) return undefined;
+		const pos = getPositionForItemIndex(initialIndex);
+		return { x: -pos.x * GRID_SIZE, y: -pos.y * GRID_SIZE };
+	}, [initialIndex]);
+
+	useImperativeHandle(
+		ref,
+		() => ({
+			jumpToIndex(index: number) {
+				const pos = getPositionForItemIndex(index);
+				gridRef.current?.jumpToPosition(pos);
+				setHighlightedIndex(index);
+				scheduleClearHighlight();
+			},
+		}),
+		[scheduleClearHighlight],
+	);
+
 	const renderItem = useCallback(
 		({ gridIndex, isMoving, position }: ItemConfig) => {
 			const character = characters[gridIndex % characters.length];
@@ -223,16 +293,27 @@ export function CharacterGrid({
 					isMoving={isMoving}
 					boopOrder={boopOrder}
 					isFavorite={favoriteIds?.has(character.id) ?? false}
+					highlighted={highlightedIndex === gridIndex}
 					onReact={onReact}
 					onSelectCharacter={onSelectCharacter}
 					onToggleFavorite={onToggleFavorite}
 				/>
 			) : null;
 		},
-		[characters, boopOrder, favoriteIds, onReact, onSelectCharacter, onToggleFavorite],
+		[
+			characters,
+			boopOrder,
+			favoriteIds,
+			highlightedIndex,
+			onReact,
+			onSelectCharacter,
+			onToggleFavorite,
+		],
 	);
 	return (
 		<ThiingsGrid
+			ref={gridRef}
+			initialPosition={initialPosition}
 			className="z-0 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring"
 			label={brand.galleryHeading}
 			describedBy="grid-instructions"

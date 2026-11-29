@@ -34,7 +34,7 @@ type GridItem = { position: Position; gridIndex: number };
 type State = { gridItems: GridItem[]; isMoving: boolean; isDragging: boolean };
 export type ItemConfig = GridItem & { isMoving: boolean };
 
-function getItemIndexForPosition(x: number, y: number): number {
+export function getItemIndexForPosition(x: number, y: number): number {
 	// Special case for center
 	if (x === 0 && y === 0) return 0;
 
@@ -68,6 +68,28 @@ function getItemIndexForPosition(x: number, y: number): number {
 	}
 
 	return innerLayersSize + positionInLayer;
+}
+
+export function getPositionForItemIndex(index: number): Position {
+	if (index <= 0) return { x: 0, y: 0 };
+
+	const layer = Math.ceil((Math.sqrt(index + 1) - 1) / 2);
+	const innerLayersSize = (2 * layer - 1) ** 2;
+	const pos = index - innerLayersSize;
+
+	if (pos < layer) {
+		return { x: layer, y: pos === 0 ? 0 : -pos };
+	}
+	if (pos < 3 * layer) {
+		return { x: 2 * layer - pos, y: -layer };
+	}
+	if (pos < 5 * layer) {
+		return { x: -layer, y: pos - 4 * layer };
+	}
+	if (pos < 7 * layer) {
+		return { x: pos - 6 * layer, y: layer };
+	}
+	return { x: layer, y: 8 * layer - pos };
 }
 
 function buildGridItems(
@@ -143,6 +165,28 @@ class ThiingsGrid extends Component<ThiingsGridProps, State> {
 		this.coastTime = null;
 		this.gesture = null;
 	}
+
+	public jumpToPosition = (position: Position) => {
+		clearTimeout(this.idleTimer);
+		this.coastTime = null;
+		this.velocity = { x: 0, y: 0 };
+		this.gesture = null;
+		this.offset = {
+			x: -position.x * this.props.gridSize,
+			y: -position.y * this.props.gridSize,
+		};
+		this.setState((state) =>
+			state.isMoving || state.isDragging ? { isMoving: false, isDragging: false } : null,
+		);
+		const plane = this.plane.current;
+		if (plane) {
+			plane.style.transform =
+				this.offset.x !== 0 || this.offset.y !== 0
+					? `translate3d(${this.offset.x}px, ${this.offset.y}px, 0)`
+					: "";
+		}
+		this.updateGridItems();
+	};
 
 	private measure = (immediate = false) => {
 		const viewport = this.viewport.current;

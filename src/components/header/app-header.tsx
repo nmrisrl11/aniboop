@@ -25,6 +25,7 @@ export function AppHeader({
 	catalogOpen,
 	onCatalogOpenChange,
 	onSelectCharacter,
+	onJumpToCharacter,
 	logoRef,
 }: {
 	characters: readonly CharacterCatalogEntry[];
@@ -36,6 +37,7 @@ export function AppHeader({
 	catalogOpen?: boolean;
 	onCatalogOpenChange?: (open: boolean) => void;
 	onSelectCharacter?: (character: GalleryCharacter) => void;
+	onJumpToCharacter?: (character: GalleryCharacter) => void;
 	logoRef?: Ref<HTMLSpanElement>;
 }) {
 	return (
@@ -64,6 +66,7 @@ export function AppHeader({
 					open={catalogOpen}
 					onOpenChange={onCatalogOpenChange}
 					onSelectCharacter={onSelectCharacter}
+					onJumpToCharacter={onJumpToCharacter}
 				/>
 				<div className="hidden md:block">
 					<ThemeSwitcher />

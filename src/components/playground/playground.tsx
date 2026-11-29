@@ -315,13 +315,13 @@ export function Playground({ catalog }: { catalog: readonly CatalogCharacter[] }
 				<div className="flex items-center gap-2">
 					<Link
 						href="/"
-						aria-label={brand.name}
+						title={brand.name}
 						className="aniboop-logo-trigger flex items-center rounded-lg corner-squircle focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring squircle:rounded-xl"
 					>
 						<Image
 							src="/brand/aniboop-logo.svg"
-							alt=""
-							aria-hidden="true"
+							alt={brand.name}
+							title={brand.name}
 							width={90}
 							height={25}
 							preload
@@ -336,7 +336,7 @@ export function Playground({ catalog }: { catalog: readonly CatalogCharacter[] }
 						size="default"
 						className="hidden h-8 gap-1.5 px-2.5 text-xs font-medium text-muted-foreground transition-[transform,color,background-color] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] hover:text-foreground active:scale-[0.97] motion-reduce:transition-none motion-reduce:active:scale-100 sm:inline-flex"
 					>
-						<Link href="/">
+						<Link href="/" title={copy.backToGallery}>
 							<ArrowLeftIcon className="size-3.5" aria-hidden="true" />
 							{copy.backToGallery}
 						</Link>
@@ -531,6 +531,7 @@ export function Playground({ catalog }: { catalog: readonly CatalogCharacter[] }
 								<span>{copy.createOwnPrompt}</span>
 								<a
 									href={copy.createOwnHref}
+									title={copy.createOwnAction}
 									target="_blank"
 									rel="noopener noreferrer"
 									className="inline-flex items-center gap-0.5 rounded-xs font-medium text-primary underline decoration-primary/40 underline-offset-4 transition-[color,text-decoration-color] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] hover:text-primary/80 hover:decoration-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring motion-reduce:transition-none"

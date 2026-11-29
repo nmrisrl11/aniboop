@@ -153,6 +153,7 @@ jobs:
   deploy:
     name: Deploy to Vercel (Production)
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     needs: [lint-and-unit, build-and-e2e]
     if: github.event_name == 'push' && github.ref == 'refs/heads/main' && needs.build-and-e2e.outputs.prebuilt == 'true'
     environment:
@@ -184,6 +185,7 @@ jobs:
         run: tar -xf vercel-prebuilt.tar && rm -f vercel-prebuilt.tar
 
       # Upload the prebuilt production artifact directly to Vercel without running a remote build.
+      # Guard against transient Vercel CLI upload/polling hangs with a 3-minute per-attempt timeout and 1 automatic retry.
       - name: Deploy prebuilt artifact to Vercel
         id: deploy
         env:
@@ -191,6 +193,26 @@ jobs:
           VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
           VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
         run: |
-          URL=$(npx --yes vercel@latest deploy --prebuilt --prod --token="$VERCEL_TOKEN")
+          URL=""
+          for attempt in 1 2; do
+            echo "Deploying prebuilt artifact to Vercel (attempt ${attempt}/2)..."
+            set +e
+            URL=$(timeout 180s npx --yes vercel@latest deploy --prebuilt --prod --yes --token="$VERCEL_TOKEN")
+            STATUS=$?
+            set -e
+            if [ "$STATUS" -eq 0 ] && [[ "$URL" == https://* ]]; then
+              break
+            fi
+            if [ "$STATUS" -eq 0 ]; then
+              STATUS=1
+            fi
+            URL=""
+            if [ "$attempt" -eq 2 ]; then
+              echo "::error::Vercel prebuilt deploy failed after 2 attempts (exit code ${STATUS})."
+              exit "$STATUS"
+            fi
+            echo "::warning::Vercel deploy attempt ${attempt} failed or timed out (exit code ${STATUS}); retrying in 5s..."
+            sleep 5
+          done
           echo "url=$URL" >> "$GITHUB_OUTPUT"
           echo "Deployed to $URL"

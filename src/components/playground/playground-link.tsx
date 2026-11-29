@@ -17,7 +17,7 @@ export function PlaygroundLink({ className }: { className?: string }) {
 				className,
 			)}
 		>
-			<Link href="/playground">
+			<Link href="/playground" title={copy.heading}>
 				<FlaskConicalIcon className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
 				<span className="flex-1 text-left">{copy.trigger}</span>
 			</Link>

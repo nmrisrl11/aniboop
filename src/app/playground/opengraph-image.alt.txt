@@ -1,0 +1,1 @@
+AniBoop Mascot Playground. Drop 3 × 3 Directions and Reactions sheets. Test gaze tracking, boops, and sounds locally.

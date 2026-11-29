@@ -292,6 +292,7 @@ export function Gallery({ catalog }: { catalog: readonly CatalogCharacter[] }) {
 			</Suspense>
 			<a
 				href="#gallery-content"
+				title={brand.skipToGallery}
 				className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-lg focus:bg-primary focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-primary-foreground focus:shadow-lg focus:outline-2 focus:outline-offset-2 focus:outline-ring focus:corner-squircle focus:squircle:rounded-2xl"
 			>
 				{brand.skipToGallery}

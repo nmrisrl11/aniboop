@@ -53,13 +53,12 @@ export function BrandLogo({ logoRef }: { logoRef?: Ref<HTMLSpanElement> }) {
 				title={brand.name}
 				className="aniboop-logo-trigger flex items-center rounded-lg corner-squircle focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring squircle:rounded-xl"
 			>
-				<span className="sr-only">{brand.name}</span>
 				<span ref={logoRef} data-header-logo="" className="block h-6.25 w-22.5">
 					<span ref={boopRef} className="aniboop-logo-boop block size-full">
 						<Image
 							src="/brand/aniboop-logo.svg"
-							alt=""
-							aria-hidden="true"
+							alt={brand.name}
+							title={brand.name}
 							width={90}
 							height={25}
 							preload

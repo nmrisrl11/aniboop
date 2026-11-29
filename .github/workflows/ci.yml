@@ -82,17 +82,19 @@ jobs:
           VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
           VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
           VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
-          NEXT_PUBLIC_R2_ASSETS_URL: ""
-          NEXT_PUBLIC_R2_URL: ""
         run: |
           if [ "${{ github.event_name }}" = "push" ] && [ "${{ github.ref }}" = "refs/heads/main" ] && [ -n "$VERCEL_TOKEN" ] && [ -n "$VERCEL_ORG_ID" ] && [ -n "$VERCEL_PROJECT_ID" ]; then
             echo "Building production bundle via Vercel CLI (prebuilt)..."
             npx --yes vercel@latest pull --yes --environment=production --token="$VERCEL_TOKEN"
-            npx --yes vercel@latest build --prod --token="$VERCEL_TOKEN"
+            # Remove Vercel CLI "[SENSITIVE]" placeholders so public build env vars aren't clobbered.
+            if [ -f .vercel/.env.production.local ]; then
+              sed -i '/="\[SENSITIVE\]"/d' .vercel/.env.production.local
+            fi
+            ANIBOOP_URL="https://aniboop.nmrisrl.dev" npx --yes vercel@latest build --prod --token="$VERCEL_TOKEN"
             echo "prebuilt=true" >> "$GITHUB_OUTPUT"
           else
             echo "Building standalone Next.js production bundle..."
-            npm run build
+            NEXT_PUBLIC_R2_ASSETS_URL="" NEXT_PUBLIC_R2_URL="" npm run build
             echo "prebuilt=false" >> "$GITHUB_OUTPUT"
           fi
 
@@ -122,11 +124,12 @@ jobs:
 
       # Run Playwright E2E tests against the production build (`next start`).
       - name: Run E2E tests (Playwright)
+        id: e2e
         run: npm run test:e2e
 
       # Save the HTML report as a downloadable artifact if any E2E test fails.
       - name: Upload Playwright report on failure
-        if: failure()
+        if: failure() && steps.e2e.outcome == 'failure'
         uses: actions/upload-artifact@v4
         with:
           name: playwright-report

@@ -2,6 +2,14 @@ import { useDownload } from "@/hooks/use-download";
 import { act, renderHook } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
+function mockResponse(blob: Blob | null, status = 200) {
+	return {
+		ok: status >= 200 && status < 300,
+		status,
+		blob: async () => blob ?? new Blob(),
+	} as Response;
+}
+
 describe("useDownload", () => {
 	let clickedLinks: { href: string; download: string }[] = [];
 
@@ -22,7 +30,7 @@ describe("useDownload", () => {
 
 	it("downloads WebP blobs directly without canvas conversion", async () => {
 		const webpBlob = new Blob(["webp-bytes"], { type: "image/webp" });
-		vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response(webpBlob, { status: 200 })));
+		vi.stubGlobal("fetch", vi.fn().mockResolvedValue(mockResponse(webpBlob, 200)));
 
 		const { result } = renderHook(() => useDownload());
 
@@ -48,7 +56,7 @@ describe("useDownload", () => {
 		const closeBitmap = vi.fn();
 		const drawImage = vi.fn();
 
-		vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response(webpBlob, { status: 200 })));
+		vi.stubGlobal("fetch", vi.fn().mockResolvedValue(mockResponse(webpBlob, 200)));
 		vi.stubGlobal(
 			"createImageBitmap",
 			vi.fn().mockResolvedValue({ width: 504, height: 504, close: closeBitmap }),
@@ -82,7 +90,7 @@ describe("useDownload", () => {
 
 	it("falls back to original WebP blob and .webp extension when PNG encoding fails", async () => {
 		const webpBlob = new Blob(["webp-bytes"], { type: "image/webp" });
-		vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response(webpBlob, { status: 200 })));
+		vi.stubGlobal("fetch", vi.fn().mockResolvedValue(mockResponse(webpBlob, 200)));
 		vi.stubGlobal("createImageBitmap", vi.fn().mockRejectedValue(new Error("decode error")));
 
 		const { result } = renderHook(() => useDownload());
@@ -106,8 +114,8 @@ describe("useDownload", () => {
 		const webpBlob = new Blob(["fallback-bytes"], { type: "image/webp" });
 		const fetchMock = vi
 			.fn()
-			.mockResolvedValueOnce(new Response(null, { status: 500 }))
-			.mockResolvedValueOnce(new Response(webpBlob, { status: 200 }));
+			.mockResolvedValueOnce(mockResponse(null, 500))
+			.mockResolvedValueOnce(mockResponse(webpBlob, 200));
 		vi.stubGlobal("fetch", fetchMock);
 
 		const { result } = renderHook(() => useDownload());
@@ -125,7 +133,7 @@ describe("useDownload", () => {
 
 		// Both primary and fallback fail -> window.open
 		const openSpy = vi.spyOn(window, "open").mockImplementation(() => null);
-		vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response(null, { status: 404 })));
+		vi.stubGlobal("fetch", vi.fn().mockResolvedValue(mockResponse(null, 404)));
 
 		let failedOk = true;
 		await act(async () => {

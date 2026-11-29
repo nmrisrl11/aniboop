@@ -33,6 +33,7 @@ export const brand = {
 		catalog: "Catalog",
 		catalogDescription: "Browse by anime series or search for a character.",
 		searchCatalog: "Search catalog",
+		searchCharacters: (count: number) => `Search ${count} characters…`,
 		catalogSearchPlaceholder: "Search name or series",
 		clearSearch: "Clear search",
 		filterSeries: "Filter by anime series",
@@ -48,6 +49,8 @@ export const brand = {
 		favorited: "Favorited",
 		favorite: "Favorite",
 		surpriseMe: "Surprise me",
+		hideDock: "Hide controls",
+		showDock: "Show controls",
 		catalogResults: "Character results",
 		portraitAlt: (name: string) => `Chibi portrait of ${name}`,
 		portraitTitle: (name: string, series: string) => `${name} from ${series}`,
@@ -170,6 +173,7 @@ export const brand = {
 	resources: {
 		trigger: "Support",
 		label: "Support AniBoop",
+		projectLabel: "Project",
 		items: {
 			repository: {
 				label: "GitHub Repository",

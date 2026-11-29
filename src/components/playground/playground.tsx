@@ -6,6 +6,7 @@ import {
 } from "@/components/catalog/character-catalog";
 import { BoopOrderSelect } from "@/components/header/boop-order-select";
 import { ReactionSoundToggle } from "@/components/header/reaction-sound-toggle";
+import { AppShell } from "@/components/layout/app-shell";
 import { Mascot, type Reaction } from "@/components/mascot/mascot";
 import { SheetDropzone, type UploadedSheet } from "@/components/playground/sheet-dropzone";
 import { ThemeSwitcher } from "@/components/theme/theme-switcher";
@@ -304,53 +305,57 @@ export function Playground({ catalog }: { catalog: readonly CatalogCharacter[] }
 	const activeReactionsUrl = reactions?.url ?? directions?.url ?? null;
 
 	return (
-		<div className="flex min-h-dvh flex-col">
+		<>
 			<Suspense fallback={null}>
 				<PlaygroundCharacterQuerySync
 					onQueryChange={handleQueryCharacterChange}
 					setQueryRef={setCharacterQueryRef}
 				/>
 			</Suspense>
-			<header className="sticky inset-x-0 top-0 z-20 flex h-16 w-full shrink-0 items-center justify-between gap-3 border-b border-border bg-card px-4 shadow-xs select-none sm:px-5 md:h-14">
-				<div className="flex items-center gap-2">
-					<Link
-						href="/"
-						title={brand.name}
-						className="aniboop-logo-trigger flex items-center rounded-lg corner-squircle focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring squircle:rounded-xl"
-					>
-						<Image
-							src="/brand/aniboop-logo.svg"
-							alt={brand.name}
-							title={brand.name}
-							width={90}
-							height={25}
-							preload
-							draggable={false}
-							className="aspect-90/25 h-6.25 w-22.5"
-						/>
-					</Link>
-					<div aria-hidden="true" className="mx-1 hidden h-4 w-px bg-border sm:block" />
-					<Button
-						asChild
-						variant="ghost"
-						size="default"
-						className="hidden h-8 gap-1.5 px-2.5 text-xs font-medium text-muted-foreground transition-[transform,color,background-color] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] hover:text-foreground active:scale-[0.97] motion-reduce:transition-none motion-reduce:active:scale-100 sm:inline-flex"
-					>
-						<Link href="/" title={copy.backToGallery}>
-							<ArrowLeftIcon className="size-3.5" aria-hidden="true" />
-							{copy.backToGallery}
-						</Link>
-					</Button>
-				</div>
+			<AppShell
+				header={
+					<header className="sticky inset-x-0 top-0 z-20 flex h-14 w-full shrink-0 items-center justify-between gap-3 bg-shell px-3 select-none sm:px-4 md:h-13">
+						<div className="flex items-center gap-2">
+							<Link
+								href="/"
+								title={brand.name}
+								className="aniboop-logo-trigger flex items-center rounded-lg corner-squircle focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring squircle:rounded-xl"
+							>
+								<Image
+									src="/brand/aniboop-logo.svg"
+									alt={brand.name}
+									title={brand.name}
+									width={90}
+									height={25}
+									preload
+									draggable={false}
+									className="aspect-90/25 h-6.25 w-22.5"
+								/>
+							</Link>
+							<div aria-hidden="true" className="mx-1 hidden h-4 w-px bg-border sm:block" />
+							<Button
+								asChild
+								variant="ghost"
+								size="default"
+								className="hidden h-8 gap-1.5 px-2.5 text-xs font-medium text-muted-foreground transition-[transform,color,background-color] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] hover:text-foreground active:scale-[0.97] motion-reduce:transition-none motion-reduce:active:scale-100 sm:inline-flex"
+							>
+								<Link href="/" title={copy.backToGallery}>
+									<ArrowLeftIcon className="size-3.5" aria-hidden="true" />
+									{copy.backToGallery}
+								</Link>
+							</Button>
+						</div>
 
-				<div className="flex items-center gap-2">
-					<BoopOrderSelect value={boopOrder} onValueChange={setBoopOrder} />
-					<ThemeSwitcher />
-					<ReactionSoundToggle enabled={soundEnabled} onToggle={toggleSound} />
-				</div>
-			</header>
-
-			<main className="flex flex-1 flex-col items-center justify-center px-4 py-8 sm:px-6 sm:py-10">
+						<div className="flex items-center gap-1">
+							<BoopOrderSelect value={boopOrder} onValueChange={setBoopOrder} />
+							<div aria-hidden="true" className="mx-0.5 h-3.5 w-px bg-border" />
+							<ThemeSwitcher />
+							<ReactionSoundToggle enabled={soundEnabled} onToggle={toggleSound} />
+						</div>
+					</header>
+				}
+				mainClassName="flex flex-col items-center justify-center px-4 py-8 sm:px-6 sm:py-10"
+			>
 				<div className="w-full max-w-4xl">
 					<div className="mb-6 flex flex-col items-center text-center">
 						<Button
@@ -547,7 +552,7 @@ export function Playground({ catalog }: { catalog: readonly CatalogCharacter[] }
 						</div>
 					</div>
 				</div>
-			</main>
+			</AppShell>
 
 			<CharacterCatalog
 				characters={characters}
@@ -557,6 +562,6 @@ export function Playground({ catalog }: { catalog: readonly CatalogCharacter[] }
 				hideTrigger
 				actionLabel={copy.loadInPlayground}
 			/>
-		</div>
+		</>
 	);
 }

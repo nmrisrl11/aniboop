@@ -1,3 +1,4 @@
+import { AppShell } from "@/components/layout/app-shell";
 import { Button } from "@/components/ui/button";
 import { brand } from "@/lib/brand";
 import { ArrowLeftIcon } from "lucide-react";
@@ -13,7 +14,7 @@ export default function NotFound() {
 	const copy = brand.statusPages.notFound;
 
 	return (
-		<main className="flex min-h-dvh flex-col items-center justify-center px-6 py-12 text-center">
+		<AppShell mainClassName="flex flex-col items-center justify-center px-6 py-12 text-center">
 			<Link
 				href="/"
 				aria-label={brand.name}
@@ -53,6 +54,6 @@ export default function NotFound() {
 					{copy.action}
 				</Link>
 			</Button>
-		</main>
+		</AppShell>
 	);
 }

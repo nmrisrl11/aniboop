@@ -20,7 +20,7 @@ The table below lists the approved copy across gallery surfaces. The homepage di
 | Card action          | View & download                                                                                                                                |
 | Detail labels        | Directions, Reactions, Resolution (1080 HD, 504 Web)                                                                                           |
 
-The top bar includes Playground, Component, Credits, Support (linking to the GitHub Repository, Buy Me a Coffee, Upvote on AppBuildersPH, and View on Stackinfolio), the current boop order, Catalog, Appearance, and Reaction sounds. Below the medium breakpoint, Catalog stays in the header and the secondary controls move into More options. Boop order offers In order, Random, and Build up. Appearance offers System, Light, and Dark. Reaction sounds displays On or Off in More options. The catalog title shows the character total and switches to a match count when search or a series filter is active.
+The top bar includes Playground, Component, Support (grouped into **Support AniBoop**: Buy Me a Coffee, Upvote on AppBuildersPH, Request a character; and **Project**: GitHub Repository, View on Stackinfolio, Credits), a centered Catalog command-search trigger on large screens, the current boop order, Appearance, and Reaction sounds. Below the medium breakpoint, Catalog stays in the header and the secondary controls move into More options. Boop order offers In order, Random, and Build up. Appearance offers System, Light, and Dark. Reaction sounds displays On or Off in More options. The catalog title shows the character total and switches to a match count when search or a series filter is active.
 
 Use search topics naturally in relevant pages. Start with chibi anime characters, anime mascots, and interactive character galleries. See [SEO and site discovery](SEO.md) for the metadata fields and how to verify them.
 
@@ -38,6 +38,7 @@ Use tabular numerals where counts need to align. The two upright WOFF2 assets to
 
 | Role                 | Light     | Dark      |
 | -------------------- | --------- | --------- |
+| Shell                | `#E8E0F5` | `#0D0A13` |
 | Background           | `#F3EFFA` | `#15121D` |
 | Card                 | `#FEFCFF` | `#211D2B` |
 | Foreground           | `#241B35` | `#F6F3FF` |
@@ -48,13 +49,13 @@ Use tabular numerals where counts need to align. The two upright WOFF2 assets to
 | Secondary foreground | `#4D288E` | `#E4D6FF` |
 | Accent               | `#E7DBFB` | `#453260` |
 
-The wordmark's violet anchors the palette. A pale lavender canvas and near-white cards frame the artwork in light mode. Dark mode uses a muted plum canvas with slightly lighter cards to give dark silhouettes room to read. The secondary fill appears on the Catalog button and the selected Boop order option at rest. The accent fill marks highlighted and pressed states. Primary violet is used for primary actions and focus rings. Series captions use the muted foreground.
+The wordmark's violet anchors the palette. A deeper outer shell frames an elevated lavender canvas and near-white cards in light mode, while dark mode steps from a deep obsidian-plum shell to a muted plum canvas and lighter cards so dark silhouettes read cleanly. The secondary fill marks the selected Boop order option at rest. The accent fill marks highlighted and pressed states. Primary violet is used for primary actions and focus rings. Series captions use the muted foreground.
 
 ## Logo and marks
 
 The [full-color AniBoop logo](../public/brand/aniboop-logo.svg) appears in the intro splash screen, the app header, the 404 and error pages, the [README](../README.md) heading, and the social preview. The [purple tap mark](../src/app/icon.svg) appears in the favicon and install icons. Render raster icons directly from the tap-mark SVG at their target sizes. Use an opaque, full-bleed purple background for launcher masks and the Apple touch icon. See [Fonts and metadata](ARCHITECTURE.md#fonts-and-metadata) for the published assets.
 
-The body background repeats the [flat AniBoop wordmark](../public/aniboop-watermark.svg) in staggered rows. Each mark is tilted 24 degrees and uses the active theme's violet at low opacity.
+The inset canvas (`.aniboop-canvas-surface`) repeats the [flat AniBoop wordmark](../public/aniboop-watermark.svg) in staggered rows while the outer shell stays solid. Each mark is tilted 24 degrees and uses the active theme's violet at low opacity.
 
 ## Corner shapes
 

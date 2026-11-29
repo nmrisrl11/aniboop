@@ -18,31 +18,54 @@ const CreditsDrawer = dynamic(() => import("./credits-drawer").then((mod) => mod
 
 export function Credits({
 	triggerClassName,
+	open: controlledOpen,
+	onOpenChange: controlledOnOpenChange,
+	hideTrigger = false,
 	onClick,
 	...props
-}: ComponentProps<typeof CreditsTrigger> & { triggerClassName?: string } = {}) {
+}: ComponentProps<typeof CreditsTrigger> & {
+	triggerClassName?: string;
+	open?: boolean;
+	onOpenChange?: (open: boolean) => void;
+	hideTrigger?: boolean;
+} = {}) {
 	const isDesktop = useMediaQuery("(min-width: 768px)");
-	const [open, setOpen] = useState(false);
+	const [uncontrolledOpen, setUncontrolledOpen] = useState(false);
 	const [hasOpened, setHasOpened] = useState(false);
+
+	const open = controlledOpen ?? uncontrolledOpen;
+	const setOpen = (nextOpen: boolean) => {
+		if (nextOpen) setHasOpened(true);
+		if (controlledOnOpenChange) {
+			controlledOnOpenChange(nextOpen);
+		} else {
+			setUncontrolledOpen(nextOpen);
+		}
+	};
+
+	if (open && !hasOpened) {
+		setHasOpened(true);
+	}
 
 	const handleOpen: ComponentProps<typeof CreditsTrigger>["onClick"] = (event) => {
 		onClick?.(event);
 		if (!event.defaultPrevented) {
-			setHasOpened(true);
 			setOpen(true);
 		}
 	};
 
 	return (
 		<>
-			<CreditsTrigger
-				className={triggerClassName}
-				aria-haspopup="dialog"
-				aria-expanded={open}
-				onClick={handleOpen}
-				{...props}
-			/>
-			{hasOpened &&
+			{!hideTrigger && (
+				<CreditsTrigger
+					className={triggerClassName}
+					aria-haspopup="dialog"
+					aria-expanded={open}
+					onClick={handleOpen}
+					{...props}
+				/>
+			)}
+			{(open || hasOpened) &&
 				(isDesktop ? (
 					<CreditsDialog open={open} onOpenChange={setOpen}>
 						<CreditsContent />

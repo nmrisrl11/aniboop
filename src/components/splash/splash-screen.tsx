@@ -168,7 +168,9 @@ export function SplashScreen({ targetRef }: { targetRef: RefObject<HTMLElement |
 			onPointerDown={() => skipRef.current?.()}
 			className="aniboop-splash fixed inset-0 z-50 items-center justify-center select-none"
 		>
-			<div className="aniboop-splash-backdrop fixed inset-0" />
+			<div className="aniboop-splash-backdrop fixed inset-0 flex bg-shell">
+				<div className="aniboop-canvas-surface mx-2 mt-2 mb-[max(0.5rem,env(safe-area-inset-bottom))] flex-1 rounded-xl border border-border/80 shadow-xs corner-squircle sm:mx-3 sm:my-3 sm:rounded-2xl dark:border-border squircle:rounded-2xl sm:squircle:rounded-[32px]" />
+			</div>
 			<div ref={dockRef} className="aniboop-splash-dock relative z-10">
 				<div ref={stageRef} className="aniboop-splash-stage">
 					<div ref={wobbleRef} className="aniboop-splash-wobble">

@@ -8,20 +8,20 @@ import {
 	DrawerHeader,
 	DrawerTitle,
 } from "@/components/ui/drawer";
-import { Popover, PopoverAnchor, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { useMediaQuery } from "@/hooks/use-media-query";
 import { brand } from "@/lib/brand";
 import type { SeriesOption } from "@/lib/series";
 import { cn } from "@/lib/utils";
 import {
 	CheckIcon,
-	ChevronDownIcon,
 	DicesIcon,
 	HeartIcon,
 	ListFilterIcon,
+	PanelBottomCloseIcon,
 	XIcon,
 } from "lucide-react";
-import { type KeyboardEvent, useRef, useState } from "react";
+import { type KeyboardEvent, type ReactNode, type Ref, useRef, useState } from "react";
 
 const copy = brand.galleryControls;
 
@@ -133,6 +133,9 @@ export function GalleryDock({
 	favoritesOnly,
 	onFavoritesToggle,
 	onSurpriseMe,
+	trailingSlot,
+	onCollapse,
+	collapseRef,
 }: {
 	seriesOptions: readonly SeriesOption[];
 	totalCount: number;
@@ -142,6 +145,9 @@ export function GalleryDock({
 	favoritesOnly: boolean;
 	onFavoritesToggle: () => void;
 	onSurpriseMe: () => void;
+	trailingSlot?: ReactNode;
+	onCollapse?: () => void;
+	collapseRef?: Ref<HTMLButtonElement>;
 }) {
 	const isDesktop = useMediaQuery("(min-width: 640px)");
 	const [open, setOpen] = useState(false);
@@ -151,9 +157,8 @@ export function GalleryDock({
 	const selectedSeries = selectedSeriesSlug
 		? seriesOptions.find((option) => option.slug === selectedSeriesSlug)
 		: undefined;
-	const triggerLabel = selectedSeries
-		? `${selectedSeries.series} (${selectedSeries.count})`
-		: `${copy.allSeries} (${totalCount})`;
+	const triggerName = selectedSeries ? selectedSeries.series : copy.allSeries;
+	const triggerCount = selectedSeries ? selectedSeries.count : totalCount;
 
 	const handleSelectSeries = (slug: string | null) => {
 		onSeriesChange(slug);
@@ -179,32 +184,26 @@ export function GalleryDock({
 			aria-haspopup={isDesktop ? "listbox" : "dialog"}
 			aria-expanded={open}
 			onClick={!isDesktop ? () => setOpen(true) : undefined}
-			className="flex h-9 max-w-[min(14.5rem,calc(100vw-11rem))] min-w-0 items-center gap-2 rounded-lg bg-transparent pr-2.5 pl-1.5 text-xs font-medium text-foreground transition-[transform,background-color] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] outline-none select-none corner-squircle hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50 active:scale-[0.98] motion-reduce:transition-none motion-reduce:active:scale-100 squircle:rounded-xl"
+			className={cn(
+				"flex h-8 max-w-[min(14.5rem,calc(100vw-16.5rem))] min-w-0 items-center gap-1 rounded-lg px-2 text-xs font-medium transition-[transform,color,background-color] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] outline-none select-none corner-squircle hover:bg-muted hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50 active:scale-[0.97] motion-reduce:transition-none motion-reduce:active:scale-100 sm:gap-1.5 sm:px-2.5 squircle:rounded-xl",
+				isFiltered || open
+					? "bg-primary/12 text-foreground hover:bg-primary/18 dark:bg-primary/18 dark:hover:bg-primary/24"
+					: "text-muted-foreground",
+			)}
 		>
-			<span
+			<ListFilterIcon
 				aria-hidden="true"
-				className={cn(
-					"flex size-6 shrink-0 items-center justify-center rounded-md transition-colors duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] corner-squircle motion-reduce:transition-none squircle:rounded-full",
-					isFiltered
-						? "bg-primary text-primary-foreground"
-						: "bg-primary/12 text-primary dark:bg-primary/18",
-				)}
-			>
-				<ListFilterIcon className="size-3.5" />
-			</span>
-			<span className="min-w-0 truncate">{triggerLabel}</span>
-			<ChevronDownIcon
-				aria-hidden="true"
-				className={cn(
-					"size-3.5 shrink-0 text-muted-foreground transition-transform duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] motion-reduce:transition-none",
-					open && "rotate-180",
-				)}
+				className={cn("size-3.5 shrink-0", isFiltered && "text-primary")}
 			/>
+			<span className="min-w-0 truncate">{triggerName}</span>
+			<span className="hidden shrink-0 font-mono text-[11px] font-normal text-muted-foreground tabular-nums sm:inline">
+				{triggerCount}
+			</span>
 		</button>
 	);
 
 	return (
-		<div className="pointer-events-none fixed inset-x-0 bottom-5 z-10 flex justify-center px-4 sm:bottom-6">
+		<div className="flex max-w-full items-center gap-0.5 sm:gap-1">
 			<Popover
 				open={isDesktop && open}
 				onOpenChange={(nextOpen) => {
@@ -213,64 +212,11 @@ export function GalleryDock({
 					}
 				}}
 			>
-				<PopoverAnchor asChild>
-					<div className="pointer-events-auto flex max-w-full items-center gap-1 rounded-xl border border-foreground/12 bg-popover p-1.5 shadow-xl ring-1 shadow-black/15 ring-black/5 corner-squircle dark:border-white/14 dark:shadow-black/60 dark:ring-white/6 squircle:rounded-3xl">
-						{isDesktop ? <PopoverTrigger asChild>{triggerButton}</PopoverTrigger> : triggerButton}
-						{isFiltered && (
-							<Button
-								type="button"
-								variant="ghost"
-								size="icon"
-								onClick={() => onSeriesChange(null)}
-								aria-label={copy.clearSeriesFilter}
-								title={copy.clearSeriesFilter}
-								className="size-9 rounded-lg text-muted-foreground transition-[transform,color,background-color] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] active:scale-[0.95] motion-reduce:transition-none motion-reduce:active:scale-100 squircle:rounded-xl"
-							>
-								<XIcon className="size-3.5" aria-hidden="true" />
-							</Button>
-						)}
-						<div aria-hidden="true" className="mx-0.5 h-5 w-px shrink-0 bg-border" />
-						<Button
-							type="button"
-							variant="ghost"
-							aria-pressed={favoritesOnly}
-							disabled={!hasFavorites && !favoritesOnly}
-							onClick={onFavoritesToggle}
-							title={hasFavorites ? copy.favorites : copy.noFavoritesHint}
-							className={cn(
-								"h-9 gap-1.5 rounded-lg px-2.5 text-xs font-medium transition-[transform,color,background-color] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] active:scale-[0.97] motion-reduce:transition-none motion-reduce:active:scale-100 squircle:rounded-xl",
-								favoritesOnly
-									? "bg-primary/12 text-foreground hover:bg-primary/18 dark:bg-primary/18 dark:hover:bg-primary/24"
-									: "text-muted-foreground hover:text-foreground",
-							)}
-						>
-							<HeartIcon
-								className={cn("size-3.5", hasFavorites && "fill-rose-500 text-rose-500")}
-								aria-hidden="true"
-							/>
-							<span className="hidden sm:inline">{copy.favorites}</span>
-							{hasFavorites && (
-								<span className="font-mono text-[11px] tabular-nums">{favoriteCount}</span>
-							)}
-						</Button>
-						<div aria-hidden="true" className="mx-0.5 h-5 w-px shrink-0 bg-border" />
-						<Button
-							type="button"
-							variant="ghost"
-							size="icon"
-							onClick={onSurpriseMe}
-							aria-label={copy.surpriseMe}
-							title={copy.surpriseMe}
-							className="size-9 rounded-lg text-muted-foreground transition-[transform,color,background-color] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] active:scale-90 motion-reduce:transition-none motion-reduce:active:scale-100 squircle:rounded-xl"
-						>
-							<DicesIcon className="size-4" aria-hidden="true" />
-						</Button>
-					</div>
-				</PopoverAnchor>
+				{isDesktop ? <PopoverTrigger asChild>{triggerButton}</PopoverTrigger> : triggerButton}
 				<PopoverContent
 					side="top"
-					align="center"
-					sideOffset={10}
+					align="start"
+					sideOffset={12}
 					collisionPadding={12}
 					onOpenAutoFocus={focusSelectedOption}
 					className="w-68 max-w-[calc(100vw-1.5rem)] gap-0 border border-foreground/12 p-1.5 shadow-xl ring-1 shadow-black/15 ring-black/5 duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] dark:border-white/14 dark:shadow-black/60 dark:ring-white/6 data-open:zoom-in-95 data-closed:zoom-out-95"
@@ -284,6 +230,74 @@ export function GalleryDock({
 					/>
 				</PopoverContent>
 			</Popover>
+			{isFiltered && (
+				<Button
+					type="button"
+					variant="ghost"
+					size="icon"
+					onClick={() => onSeriesChange(null)}
+					aria-label={copy.clearSeriesFilter}
+					title={copy.clearSeriesFilter}
+					className="size-8 rounded-lg text-muted-foreground transition-[transform,color,background-color] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] hover:text-foreground active:scale-[0.95] motion-reduce:transition-none motion-reduce:active:scale-100 squircle:rounded-xl"
+				>
+					<XIcon className="size-3.5" aria-hidden="true" />
+				</Button>
+			)}
+			<Button
+				type="button"
+				variant="ghost"
+				aria-pressed={favoritesOnly}
+				disabled={!hasFavorites && !favoritesOnly}
+				onClick={onFavoritesToggle}
+				title={hasFavorites ? copy.favorites : copy.noFavoritesHint}
+				className={cn(
+					"h-8 gap-1 rounded-lg px-2 text-xs font-medium transition-[transform,color,background-color] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] active:scale-[0.97] motion-reduce:transition-none motion-reduce:active:scale-100 sm:gap-1.5 sm:px-2.5 squircle:rounded-xl",
+					favoritesOnly
+						? "bg-primary/12 text-foreground hover:bg-primary/18 dark:bg-primary/18 dark:hover:bg-primary/24"
+						: "text-muted-foreground hover:text-foreground",
+				)}
+			>
+				<HeartIcon
+					className={cn("size-3.5 shrink-0", favoritesOnly && "fill-current")}
+					aria-hidden="true"
+				/>
+				<span className="hidden sm:inline">{copy.favorites}</span>
+				{hasFavorites && (
+					<span className="font-mono text-[11px] font-normal text-muted-foreground tabular-nums">
+						{favoriteCount}
+					</span>
+				)}
+			</Button>
+			<div aria-hidden="true" className="mx-0.5 h-3.5 w-px shrink-0 bg-border" />
+			{trailingSlot}
+			<Button
+				type="button"
+				variant="ghost"
+				onClick={onSurpriseMe}
+				aria-label={copy.surpriseMe}
+				title={copy.surpriseMe}
+				className="h-8 gap-1.5 rounded-lg px-2 text-xs font-medium text-muted-foreground transition-[transform,color,background-color] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] hover:text-foreground active:scale-[0.97] motion-reduce:transition-none motion-reduce:active:scale-100 md:px-2.5 squircle:rounded-xl"
+			>
+				<DicesIcon className="size-3.5 shrink-0" aria-hidden="true" />
+				<span className="hidden md:inline">{copy.surpriseMe}</span>
+			</Button>
+			{onCollapse && (
+				<>
+					<div aria-hidden="true" className="mx-0.5 h-3.5 w-px shrink-0 bg-border" />
+					<Button
+						ref={collapseRef}
+						type="button"
+						variant="ghost"
+						size="icon"
+						onClick={onCollapse}
+						aria-label={copy.hideDock}
+						title={copy.hideDock}
+						className="size-8 rounded-lg text-muted-foreground transition-[transform,color,background-color] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] hover:text-foreground active:scale-[0.95] motion-reduce:transition-none motion-reduce:active:scale-100 squircle:rounded-xl"
+					>
+						<PanelBottomCloseIcon className="size-3.5" aria-hidden="true" />
+					</Button>
+				</>
+			)}
 			{!isDesktop && (
 				<Drawer open={open} onOpenChange={setOpen}>
 					<DrawerContent className="max-h-[75dvh] overflow-hidden p-0">

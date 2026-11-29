@@ -1,5 +1,6 @@
 import { Button } from "@/components/ui/button";
 import { brand } from "@/lib/brand";
+import { cn } from "@/lib/utils";
 import { Volume2Icon, VolumeXIcon } from "lucide-react";
 
 export function ReactionSoundToggle({
@@ -21,7 +22,11 @@ export function ReactionSoundToggle({
 			type="button"
 			variant="ghost"
 			size={showLabel ? "default" : "icon"}
-			className={className}
+			className={cn(
+				!showLabel &&
+					"size-8 rounded-lg text-muted-foreground transition-[transform,color,background-color] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] hover:text-foreground active:scale-[0.95] motion-reduce:transition-none motion-reduce:active:scale-100 squircle:rounded-xl",
+				className,
+			)}
 			aria-label={reactionSound}
 			aria-pressed={enabled}
 			title={reactionSound}
@@ -29,7 +34,7 @@ export function ReactionSoundToggle({
 		>
 			<Icon
 				aria-hidden="true"
-				className={showLabel ? "size-4 shrink-0 text-muted-foreground" : undefined}
+				className={showLabel ? "size-4 shrink-0 text-muted-foreground" : "size-3.5 shrink-0"}
 			/>
 			{showLabel && (
 				<>

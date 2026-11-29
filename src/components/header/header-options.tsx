@@ -48,11 +48,11 @@ export function HeaderOptions({
 				<Button
 					variant="ghost"
 					size="icon"
-					className="size-11 rounded-xl text-muted-foreground md:hidden squircle:rounded-3xl"
+					className="size-9 rounded-lg text-muted-foreground transition-[transform,color,background-color] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] hover:text-foreground active:scale-[0.95] motion-reduce:transition-none motion-reduce:active:scale-100 md:hidden squircle:rounded-xl"
 					aria-label={copy.moreOptions}
 					title={copy.moreOptions}
 				>
-					<EllipsisIcon aria-hidden="true" className="size-5" />
+					<EllipsisIcon aria-hidden="true" className="size-4" />
 				</Button>
 			</PopoverTrigger>
 			<PopoverContent

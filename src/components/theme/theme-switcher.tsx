@@ -22,7 +22,7 @@ const clientSnapshot = () => true;
 const serverSnapshot = () => false;
 
 export function ThemeSwitcher({
-	triggerClassName = "text-muted-foreground",
+	triggerClassName = "size-8 rounded-lg text-muted-foreground transition-[transform,color,background-color] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] hover:text-foreground active:scale-[0.95] motion-reduce:transition-none motion-reduce:active:scale-100 squircle:rounded-xl",
 	showSetting = false,
 }: { triggerClassName?: string; showSetting?: boolean } = {}) {
 	const { theme, setTheme } = useTheme();
@@ -41,7 +41,7 @@ export function ThemeSwitcher({
 					aria-label={`${copy.appearance}, ${copy.themes[appearance]}`}
 				>
 					<ThemeIcon
-						className={showSetting ? "size-4 shrink-0 text-muted-foreground" : undefined}
+						className={showSetting ? "size-4 shrink-0 text-muted-foreground" : "size-3.5 shrink-0"}
 						aria-hidden="true"
 					/>
 					{showSetting && (

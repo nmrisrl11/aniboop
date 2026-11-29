@@ -20,7 +20,7 @@ const orders: readonly BoopOrder[] = ["cycle", "random", "escalate"];
 export function BoopOrderSelect({
 	value,
 	onValueChange,
-	triggerClassName = "h-8 gap-1.5 px-2 text-xs font-semibold",
+	triggerClassName = "h-8 gap-1.5 px-2.5 text-xs font-medium text-muted-foreground transition-[transform,color,background-color] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] hover:text-foreground active:scale-[0.97] motion-reduce:transition-none motion-reduce:active:scale-100",
 	showSetting = false,
 }: {
 	value: BoopOrder;
@@ -40,7 +40,7 @@ export function BoopOrderSelect({
 					aria-label={`${copy.boopOrder}, ${copy.orders[value].label}`}
 				>
 					<SelectedIcon
-						className={showSetting ? "size-4 shrink-0 text-muted-foreground" : undefined}
+						className={showSetting ? "size-4 shrink-0 text-muted-foreground" : "size-3.5 shrink-0"}
 						data-icon={showSetting ? undefined : "inline-start"}
 						aria-hidden="true"
 					/>

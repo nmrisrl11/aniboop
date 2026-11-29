@@ -1,5 +1,6 @@
 "use client";
 
+import { AppShell } from "@/components/layout/app-shell";
 import { Button } from "@/components/ui/button";
 import { brand } from "@/lib/brand";
 import { ArrowLeftIcon, RotateCcwIcon } from "lucide-react";
@@ -29,7 +30,7 @@ export default function ErrorPage({ error, reset, retry }: ErrorPageProps) {
 	}, [error]);
 
 	return (
-		<main className="flex min-h-dvh flex-col items-center justify-center px-6 py-12 text-center">
+		<AppShell mainClassName="flex flex-col items-center justify-center px-6 py-12 text-center">
 			<Link
 				href="/"
 				aria-label={brand.name}
@@ -86,6 +87,6 @@ export default function ErrorPage({ error, reset, retry }: ErrorPageProps) {
 					</Link>
 				</Button>
 			</div>
-		</main>
+		</AppShell>
 	);
 }

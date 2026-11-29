@@ -4,6 +4,7 @@ import { BoopdexPanel } from "@/components/gallery/boopdex-panel";
 import { CharacterGrid, type CharacterGridHandle } from "@/components/gallery/character-grid";
 import { GalleryDock } from "@/components/gallery/gallery-dock";
 import { AppHeader } from "@/components/header/app-header";
+import { AppShell } from "@/components/layout/app-shell";
 import { SplashScreen } from "@/components/splash/splash-screen";
 import {
 	resolveGalleryCharacters,
@@ -103,7 +104,10 @@ export function Gallery({ catalog }: { catalog: readonly CatalogCharacter[] }) {
 	const [initialGridIndex, setInitialGridIndex] = useState<number | undefined>(undefined);
 	const [catalogOpen, setCatalogOpen] = useState(false);
 	const [openedFromCatalog, setOpenedFromCatalog] = useState(false);
+	const [dockCollapsed, setDockCollapsed] = useState(false);
 	const headerLogoRef = useRef<HTMLSpanElement>(null);
+	const dockCollapseRef = useRef<HTMLButtonElement>(null);
+	const dockExpandRef = useRef<HTMLButtonElement>(null);
 	const gridRef = useRef<CharacterGridHandle>(null);
 	const selectedCharacterIdRef = useRef<string | null>(null);
 	const lastRandomIdRef = useRef<string | null>(null);
@@ -284,6 +288,16 @@ export function Gallery({ catalog }: { catalog: readonly CatalogCharacter[] }) {
 		void setCharacterQueryRef.current?.(null, { history: "replace" });
 	}, []);
 
+	const handleCollapseDock = useCallback(() => {
+		setDockCollapsed(true);
+		window.requestAnimationFrame(() => dockExpandRef.current?.focus({ preventScroll: true }));
+	}, []);
+
+	const handleExpandDock = useCallback(() => {
+		setDockCollapsed(false);
+		window.requestAnimationFrame(() => dockCollapseRef.current?.focus({ preventScroll: true }));
+	}, []);
+
 	const handleDetailsOpenChange = useCallback((open: boolean) => {
 		if (!open) {
 			setSelectedCharacter(null);
@@ -293,7 +307,7 @@ export function Gallery({ catalog }: { catalog: readonly CatalogCharacter[] }) {
 	}, []);
 
 	return (
-		<div className="relative flex h-dvh flex-col overflow-hidden">
+		<>
 			<Suspense fallback={null}>
 				<GalleryQuerySync
 					onCharacterChange={handleQueryCharacterChange}
@@ -310,22 +324,53 @@ export function Gallery({ catalog }: { catalog: readonly CatalogCharacter[] }) {
 				{brand.skipToGallery}
 			</a>
 			<SplashScreen targetRef={headerLogoRef} />
-			<AppHeader
-				characters={characters}
-				favoriteIds={favoriteIds}
-				boopedIds={boopedIds}
-				boopOrder={boopOrder}
-				onBoopOrderChange={setBoopOrder}
-				soundEnabled={soundEnabled}
-				onSoundToggle={toggleSound}
-				catalogOpen={catalogOpen}
-				onCatalogOpenChange={handleCatalogOpenChange}
-				onSelectCharacter={handleSelectFromCatalog}
-				onJumpToCharacter={handleJumpToCharacter}
-				logoRef={headerLogoRef}
-			/>
-			<main
-				className="relative flex-1 overflow-hidden"
+			<AppShell
+				locked
+				header={
+					<AppHeader
+						characters={characters}
+						favoriteIds={favoriteIds}
+						boopedIds={boopedIds}
+						boopOrder={boopOrder}
+						onBoopOrderChange={setBoopOrder}
+						soundEnabled={soundEnabled}
+						onSoundToggle={toggleSound}
+						catalogOpen={catalogOpen}
+						onCatalogOpenChange={handleCatalogOpenChange}
+						onSelectCharacter={handleSelectFromCatalog}
+						onJumpToCharacter={handleJumpToCharacter}
+						logoRef={headerLogoRef}
+					/>
+				}
+				bottomNotchCollapsed={dockCollapsed}
+				bottomNotchHasActiveFilter={activeFavoritesOnly || selectedSeries !== null}
+				bottomNotchExpandLabel={brand.galleryControls.showDock}
+				onBottomNotchExpand={handleExpandDock}
+				bottomNotchExpandRef={dockExpandRef}
+				bottomNotch={
+					<GalleryDock
+						seriesOptions={seriesOptions}
+						totalCount={characters.length}
+						selectedSeriesSlug={selectedSeries?.slug ?? null}
+						onSeriesChange={handleSeriesChange}
+						favoriteCount={favoriteCount}
+						favoritesOnly={activeFavoritesOnly}
+						onFavoritesToggle={handleFavoritesToggle}
+						onSurpriseMe={handleSurpriseMe}
+						onCollapse={handleCollapseDock}
+						collapseRef={dockCollapseRef}
+						trailingSlot={
+							<BoopdexPanel
+								characters={characters}
+								seriesOptions={seriesOptions}
+								boopedIds={boopedIds}
+								totalBoops={totalBoops}
+								onSelectSeries={handleSeriesChange}
+								onReset={resetBoopdex}
+							/>
+						}
+					/>
+				}
 				onPointerDownCapture={resumeSound}
 				onPointerUpCapture={resumeSound}
 				onClickCapture={resumeSound}
@@ -344,25 +389,7 @@ export function Gallery({ catalog }: { catalog: readonly CatalogCharacter[] }) {
 					onSelectCharacter={handleSelectFromGrid}
 					onToggleFavorite={handleToggleFavorite}
 				/>
-				<GalleryDock
-					seriesOptions={seriesOptions}
-					totalCount={characters.length}
-					selectedSeriesSlug={selectedSeries?.slug ?? null}
-					onSeriesChange={handleSeriesChange}
-					favoriteCount={favoriteCount}
-					favoritesOnly={activeFavoritesOnly}
-					onFavoritesToggle={handleFavoritesToggle}
-					onSurpriseMe={handleSurpriseMe}
-				/>
-				<BoopdexPanel
-					characters={characters}
-					seriesOptions={seriesOptions}
-					boopedIds={boopedIds}
-					totalBoops={totalBoops}
-					onSelectSeries={handleSeriesChange}
-					onReset={resetBoopdex}
-				/>
-			</main>
+			</AppShell>
 			{selectedCharacter !== null && (
 				<CharacterDetails
 					character={selectedCharacter}
@@ -377,6 +404,6 @@ export function Gallery({ catalog }: { catalog: readonly CatalogCharacter[] }) {
 			<p id="grid-instructions" className="sr-only">
 				{brand.galleryInstructions}
 			</p>
-		</div>
+		</>
 	);
 }

@@ -4,8 +4,6 @@
 }
 
 .aniboop-splash-backdrop {
-	background-color: var(--background);
-	background-image: url("/aniboop-watermark.svg");
 	opacity: 1;
 	transition: opacity 320ms cubic-bezier(0.22, 1, 0.36, 1);
 }
@@ -152,11 +150,5 @@
 	}
 	100% {
 		rotate: 0deg;
-	}
-}
-
-@media (forced-colors: active) {
-	.aniboop-splash-backdrop {
-		background-image: none;
 	}
 }

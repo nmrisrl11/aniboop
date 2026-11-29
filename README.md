@@ -45,17 +45,18 @@ npm ci
 npm run dev
 ```
 
-Open [localhost:3000](http://localhost:3000). Run `npm run lint:all` and `npm run format:check` for code checks, or `npm run build` for a production build.
+Open [localhost:3000](http://localhost:3000). Run `npm run lint:all`, `npm run format:check`, and `npm run test:unit` for code and unit checks, or `npm run build` followed by `npm run test:e2e` for a production build and end-to-end tests.
 
 ## Tech stack
 
-| Area          | Stack                                                                              |
-| ------------- | ---------------------------------------------------------------------------------- |
-| App           | Next.js 16 App Router, React 19, TypeScript, Turbopack, nuqs, and Vercel Analytics |
-| Interface     | Tailwind CSS 4, shadcn/ui with Radix primitives & Vaul drawer, Lucide, next-themes |
-| Code examples | shadcn Code Block with Shiki syntax highlighting                                   |
-| Code quality  | Oxlint, Next.js ESLint, Tailwind CSS lint, and Oxfmt                               |
-| Mascot assets | WebP sprite sheets with Python, Pillow, NumPy, and Cloudflare R2                   |
+| Area          | Stack                                                                                   |
+| ------------- | --------------------------------------------------------------------------------------- |
+| App           | Next.js 16 App Router, React 19, TypeScript, Turbopack, nuqs, and Vercel Analytics      |
+| Interface     | Tailwind CSS 4, shadcn/ui with Radix primitives & Vaul drawer, Lucide, next-themes      |
+| Code examples | shadcn Code Block with Shiki syntax highlighting                                        |
+| Code quality  | Oxlint, Next.js ESLint, Tailwind CSS lint, and Oxfmt                                    |
+| Testing & CI  | Vitest, React Testing Library, Playwright, and GitHub Actions (Vercel prebuilt deploys) |
+| Mascot assets | WebP sprite sheets with Python, Pillow, NumPy, and Cloudflare R2                        |
 
 ## Documentation
 

@@ -21,6 +21,10 @@
 		"build/**",
 		"dist/**",
 		"out/**",
-		"next-env.d.ts"
+		"next-env.d.ts",
+		"coverage/**",
+		"playwright-report/**",
+		"test-results/**",
+		"blob-report/**"
 	]
 }

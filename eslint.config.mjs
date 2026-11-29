@@ -14,6 +14,10 @@ const eslintConfig = defineConfig([
 		"out/**",
 		"build/**",
 		"next-env.d.ts",
+		"coverage/**",
+		"playwright-report/**",
+		"test-results/**",
+		"blob-report/**",
 	]),
 	// Disable the ESLint equivalents of rules enabled in Oxlint.
 	...(await oxlint.buildFromConfigFile(

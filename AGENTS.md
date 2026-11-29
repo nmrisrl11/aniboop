@@ -19,7 +19,7 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 ## Setup and checks
 
 - Install dependencies with `npm ci` and start development with `npm run dev`. On Windows PowerShell, use `npm.cmd` if execution policy blocks `npm.ps1`.
-- Run `npm run lint:all` for Oxlint, Next.js ESLint, and Tailwind CSS lint. Run `npm run format:check` for Oxfmt. Use the production build with `npm run build` to verify changes to routes, application code, or build configuration.
+- Run `npm run lint:all` for Oxlint, Next.js ESLint, and Tailwind CSS lint. Run `npm run format:check` for Oxfmt. Run `npm run test:unit` for Vitest unit tests (`tests/unit/`), and run `npm run build` followed by `npm run test:e2e` for Playwright E2E tests (`tests/e2e/`) against the production build.
 - Prefer formatting only the files you changed. See the [development guide](docs/DEVELOPMENT.md) for the full command list.
 
 ## Code and design

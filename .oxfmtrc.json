@@ -16,7 +16,11 @@
 		"out/**",
 		"build/**",
 		"next-env.d.ts",
-		"package-lock.json"
+		"package-lock.json",
+		"coverage/**",
+		"playwright-report/**",
+		"test-results/**",
+		"blob-report/**"
 	],
 	"sortTailwindcss": {
 		"stylesheet": "./src/app/globals.css",

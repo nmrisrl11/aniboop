@@ -1,0 +1,178 @@
+name: CI & Deploy
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+# Cancel older in-progress runs when a newer commit is pushed to the same branch or PR.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  lint-and-unit:
+    name: Lint, Format & Unit Tests
+    runs-on: ubuntu-latest
+    steps:
+      # Fetch the repository source code.
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      # Install Node.js 22 and enable GitHub's built-in npm cache.
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      # Install exact lockfile dependencies reproducibly.
+      - name: Install dependencies
+        run: npm ci
+
+      # Run Oxlint, Next.js ESLint, and Tailwind CSS lint checks.
+      - name: Lint (Oxlint, ESLint, Tailwind)
+        run: npm run lint:all
+
+      # Verify code and docs formatting with Oxfmt.
+      - name: Check formatting (Oxfmt)
+        run: npm run format:check
+
+      # Execute Vitest unit tests (catalog, assets, utilities, and hooks).
+      - name: Run unit tests (Vitest)
+        run: npm run test:unit
+
+  build-and-e2e:
+    name: Build & E2E Tests
+    runs-on: ubuntu-latest
+    outputs:
+      prebuilt: ${{ steps.build.outputs.prebuilt }}
+    steps:
+      # Fetch the repository source code.
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      # Install Node.js 22 and enable GitHub's built-in npm cache.
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      # Install exact lockfile dependencies reproducibly.
+      - name: Install dependencies
+        run: npm ci
+
+      # Reuse Next.js incremental build cache between runs to speed up builds.
+      - name: Restore Next.js build cache
+        uses: actions/cache@v4
+        with:
+          path: .next/cache
+          key: ${{ runner.os }}-nextjs-${{ hashFiles('package-lock.json') }}-${{ hashFiles('src/**', 'next.config.ts') }}
+          restore-keys: |
+            ${{ runner.os }}-nextjs-${{ hashFiles('package-lock.json') }}-
+
+      # On main pushes with Vercel secrets, build once via Vercel CLI (producing .next + .vercel/output);
+      # otherwise run a standalone Next.js build (works on PRs and forks without secrets).
+      - name: Build application
+        id: build
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+          VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+          NEXT_PUBLIC_R2_ASSETS_URL: ""
+          NEXT_PUBLIC_R2_URL: ""
+        run: |
+          if [ "${{ github.event_name }}" = "push" ] && [ "${{ github.ref }}" = "refs/heads/main" ] && [ -n "$VERCEL_TOKEN" ] && [ -n "$VERCEL_ORG_ID" ] && [ -n "$VERCEL_PROJECT_ID" ]; then
+            echo "Building production bundle via Vercel CLI (prebuilt)..."
+            npx --yes vercel@latest pull --yes --environment=production --token="$VERCEL_TOKEN"
+            npx --yes vercel@latest build --prod --token="$VERCEL_TOKEN"
+            echo "prebuilt=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "Building standalone Next.js production bundle..."
+            npm run build
+            echo "prebuilt=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      # Read the installed @playwright/test version to key the browser binary cache.
+      - name: Read Playwright version
+        id: playwright-version
+        run: |
+          VERSION=$(node -p "require('./node_modules/@playwright/test/package.json').version")
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+
+      # Restore cached Chromium binary so Playwright skips re-downloading it on cache hits.
+      - name: Restore Playwright Chromium cache
+        id: playwright-cache
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: ${{ runner.os }}-playwright-chromium-${{ steps.playwright-version.outputs.version }}
+
+      # Install Linux OS libraries for Chromium (and the browser itself on cache misses).
+      - name: Install Playwright Chromium & system dependencies
+        run: |
+          if [ "${{ steps.playwright-cache.outputs.cache-hit }}" = "true" ]; then
+            npx playwright install-deps chromium
+          else
+            npx playwright install --with-deps chromium
+          fi
+
+      # Run Playwright E2E tests against the production build (`next start`).
+      - name: Run E2E tests (Playwright)
+        run: npm run test:e2e
+
+      # Save the HTML report as a downloadable artifact if any E2E test fails.
+      - name: Upload Playwright report on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report
+          path: playwright-report/
+          retention-days: 7
+
+      # Pass the tested .vercel/output build to the deploy job so Vercel doesn't rebuild.
+      - name: Upload prebuilt Vercel artifact
+        if: steps.build.outputs.prebuilt == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: vercel-prebuilt
+          path: .vercel/
+          include-hidden-files: true
+          retention-days: 1
+
+  deploy:
+    name: Deploy to Vercel (Production)
+    runs-on: ubuntu-latest
+    needs: [lint-and-unit, build-and-e2e]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && needs.build-and-e2e.outputs.prebuilt == 'true'
+    environment:
+      name: production
+      url: ${{ steps.deploy.outputs.url }}
+    steps:
+      # Install Node.js 22 to run the Vercel CLI.
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      # Retrieve the prebuilt .vercel/output artifact produced and tested in build-and-e2e.
+      - name: Download prebuilt Vercel artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: vercel-prebuilt
+          path: .vercel
+
+      # Upload the prebuilt production artifact directly to Vercel without running a remote build.
+      - name: Deploy prebuilt artifact to Vercel
+        id: deploy
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+          VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+        run: |
+          URL=$(npx --yes vercel@latest deploy --prebuilt --prod --token="$VERCEL_TOKEN")
+          echo "url=$URL" >> "$GITHUB_OUTPUT"
+          echo "Deployed to $URL"

@@ -15,6 +15,10 @@ Use Node.js 22.12 or later and npm. Install the lockfile dependencies with `npm 
 | `npm run lint:tailwind:fix` | Apply available Tailwind CSS lint fixes                                                                     |
 | `npm run format`            | Format project files and sort Tailwind classes                                                              |
 | `npm run format:check`      | Check formatting                                                                                            |
+| `npm run test:unit`         | Run Vitest unit tests (`tests/unit/`)                                                                       |
+| `npm run test:unit:watch`   | Run Vitest in interactive watch mode                                                                        |
+| `npm run test:e2e`          | Run Playwright E2E tests (`tests/e2e/`) against the production build (`npm run build` first)                |
+| `npm run test:e2e:ui`       | Open Playwright interactive UI mode                                                                         |
 | `npm run mascot:optimize`   | Optimize raw mascot sprite sheets in `public/mascots/raw`                                                   |
 | `npm run mascot:add`        | Generate five WebPs, upload all 5 to R2 first, add the mascot with `v` hash, and archive originals          |
 | `npm run mascot:update`     | Replace an existing mascot's artwork, upload all 5 to R2 first, back up locally, and refresh its `v` hash   |
@@ -25,6 +29,12 @@ The [VS Code workspace settings](../.vscode/settings.json) configure Oxfmt on sa
 Tailwind lint uses [`src/app/globals.css`](../src/app/globals.css) and checks source under `src/`. The CLI and IntelliSense share class extraction settings for `className`, `cn`, `clsx`, and `cva`. Canonical class suggestions and conflicts are warnings by default. Review these even when the command exits successfully. Preview available fixes with `npm run lint:tailwind -- --dry-run`. Oxfmt handles class ordering. See [Tailwind CSS lint rules](../AGENTS.md#tailwind-css-lint) for the project conventions.
 
 The [sync-and-push skill](../.agents/skills/sync-and-push/SKILL.md) documents the repository workflow for synchronizing documentation, preparing a conventional commit, and pushing it.
+
+## Testing and CI
+
+- **Unit tests (`tests/unit/`):** Run `npm run test:unit` (or `npm run test:unit:watch`) using Vitest (`vitest.config.mts`, `jsdom`, `vmThreads` pool) and React Testing Library to cover catalog integrity, asset URLs, series/sprite helpers, and client hooks.
+- **E2E tests (`tests/e2e/`):** Run `npx playwright install chromium` once locally, build the app with `npm run build`, and run `npm run test:e2e` (or `npm run test:e2e:ui` for interactive trace inspection). The shared Playwright fixture (`tests/e2e/fixtures.ts`) intercepts mascot `.webp` requests in memory so E2E runs cleanly without Cloudflare R2 credentials or local gitignored WebPs.
+- **GitHub Actions CI & Vercel deploys (`.github/workflows/ci.yml`, `vercel.json`):** Pull requests and pushes to `main` run `lint-and-unit` and `build-and-e2e` in parallel with npm, `.next/cache`, and Playwright Chromium caching. Automatic un-gated Vercel Git deployments are disabled via `vercel.json`; on `main` pushes with `VERCEL_TOKEN`, `VERCEL_ORG_ID`, and `VERCEL_PROJECT_ID` configured in GitHub repository secrets, CI builds once via `vercel build --prod`, runs Playwright against that build, and deploys `.vercel/output` directly with `vercel deploy --prebuilt --prod`.
 
 ## Icon conventions
 

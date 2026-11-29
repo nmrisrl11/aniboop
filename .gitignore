@@ -12,6 +12,9 @@
 
 # testing
 /coverage
+/playwright-report/
+/test-results/
+/blob-report/
 
 # next.js
 /.next/
@@ -29,6 +32,7 @@ __pycache__/
 # Local-only planning and release notes
 /docs/ROADMAP.local.md
 /docs/CHANGELOG.local.md
+/docs/TESTING_HANDOFF.local.md
 
 # Local mascot assets (served from Cloudflare R2 in production)
 /public/mascots/raw/*
@@ -54,3 +58,6 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+.vercel
+.env*

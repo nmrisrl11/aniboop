@@ -15,6 +15,10 @@
 		"lint:tailwind:fix": "npm run lint:tailwind -- --fix",
 		"format": "oxfmt . --write",
 		"format:check": "oxfmt . --check",
+		"test:unit": "vitest run",
+		"test:unit:watch": "vitest",
+		"test:e2e": "playwright test",
+		"test:e2e:ui": "playwright test --ui",
 		"mascot:optimize": "python .agents/skills/optimize-mascot/scripts/optimize.py",
 		"mascot:add": "python scripts/add-mascot.py",
 		"mascot:update": "python scripts/update-mascot.py",
@@ -37,18 +41,24 @@
 		"vaul": "^1.1.2"
 	},
 	"devDependencies": {
+		"@playwright/test": "^1.65.1",
 		"@tailwindcss/turbopack": "^4.3.5",
+		"@testing-library/dom": "^10.4.2",
+		"@testing-library/react": "^16.3.3",
 		"@toolwind/corner-shape": "^0.0.8-3",
 		"@types/node": "^26.6.6",
 		"@types/react": "^19.3.0",
 		"@types/react-dom": "^19.3.0",
+		"@vitejs/plugin-react": "^5.2.0",
 		"eslint": "^9.39.5",
 		"eslint-config-next": "^16.4.6",
 		"eslint-plugin-oxlint": "^1.93.0",
+		"jsdom": "^29.1.1",
 		"oxfmt": "^0.78.0",
 		"oxlint": "^1.93.0",
 		"tailwind-lint": "^0.17.1",
 		"tailwindcss": "^4.3.5",
-		"typescript": "^6.0.3"
+		"typescript": "^6.0.3",
+		"vitest": "^5.1.2"
 	}
 }

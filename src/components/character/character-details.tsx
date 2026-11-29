@@ -25,7 +25,7 @@ export function CharacterDetails({
 	onSurpriseMe?: () => void;
 }) {
 	const isDesktop = useMediaQuery("(min-width: 768px)");
-	const { downloadFile, isDownloading } = useDownload();
+	const { downloadFile, downloadMultiple, isDownloading, downloading } = useDownload();
 
 	if (!character) return null;
 
@@ -33,7 +33,9 @@ export function CharacterDetails({
 		<CharacterDetailsContent
 			character={character}
 			onDownload={downloadFile}
+			onDownloadMultiple={downloadMultiple}
 			isDownloading={isDownloading}
+			downloading={downloading}
 			isFavorite={isFavorite}
 			onToggleFavorite={onToggleFavorite}
 			onSurpriseMe={onSurpriseMe}

@@ -1,4 +1,5 @@
 export type SheetQuality = "1080" | "504";
+export type SheetFormat = "webp" | "png";
 
 export type SheetType = "directions" | "reactions" | "preview";
 
@@ -32,12 +33,14 @@ export function getMascotAssetUrl({
 	id,
 	type,
 	quality,
+	format = "webp",
 	version,
 	fallbackUrl,
 }: {
 	id: string;
 	type: SheetType;
 	quality: SheetQuality;
+	format?: SheetFormat;
 	version?: string;
 	fallbackUrl: string;
 }): {
@@ -49,17 +52,18 @@ export function getMascotAssetUrl({
 	if (type === "preview") {
 		return {
 			url: fallbackUrl,
-			filename: `${id}.webp`,
+			filename: `${id}.${format}`,
 			isR2: Boolean(R2_ASSETS_ORIGIN),
 			dimensions: "248 × 248",
 		};
 	}
 
 	if (quality === "1080") {
-		const filename = `${id}-${type}.webp`;
+		const sourceFilename = `${id}-${type}.webp`;
+		const filename = `${id}-${type}.${format}`;
 		if (R2_ASSETS_ORIGIN) {
 			return {
-				url: appendVersion(`${R2_ASSETS_ORIGIN}/sheets/${filename}`, version),
+				url: appendVersion(`${R2_ASSETS_ORIGIN}/sheets/${sourceFilename}`, version),
 				filename,
 				isR2: true,
 				dimensions: "1080 × 1080",
@@ -76,7 +80,7 @@ export function getMascotAssetUrl({
 
 	return {
 		url: fallbackUrl,
-		filename: `${id}-${type}-504.webp`,
+		filename: `${id}-${type}-504.${format}`,
 		isR2: Boolean(R2_ASSETS_ORIGIN),
 		dimensions: "504 × 504",
 	};

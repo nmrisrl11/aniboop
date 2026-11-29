@@ -5,8 +5,8 @@ The homepage repeats the character catalog across a pannable grid. On the first 
 | Area              | Behavior                                                                                                                        | Status      |
 | ----------------- | ------------------------------------------------------------------------------------------------------------------------------- | ----------- |
 | Gallery           | Let users open character details from the catalog or grid tiles.                                                                | Implemented |
-| Character details | Open a character through a separate View & download action with resolution selection.                                           | Implemented |
-| Downloads         | Offer high-resolution (1080 HD) and web-ready (504 Web) sprite sheets for directional poses and reactions.                      | Implemented |
+| Character details | Open a character through a separate View & download action with resolution and WebP/PNG format selection.                       | Implemented |
+| Downloads         | Offer high-resolution (1080 HD) and web-ready (504 Web) sprite sheets as WebP or client-side lossless PNG, individually or together. | Implemented |
 | Performance       | Keep grid previews small, load full sheets on demand, and serve all mascot WebP tiers from Cloudflare R2 with zero egress fees. | Implemented |
 
 ## Reaction sounds

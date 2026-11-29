@@ -136,10 +136,10 @@ jobs:
           path: playwright-report/
           retention-days: 7
 
-      # Archive .vercel/ (preserving symlinks) so the deploy job can upload the tested build without rebuilding.
+      # Archive .vercel/ and .next/ (excluding .next/cache, preserving symlinks) for prebuilt deploy.
       - name: Pack prebuilt Vercel artifact
         if: steps.build.outputs.prebuilt == 'true'
-        run: tar -cf vercel-prebuilt.tar .vercel
+        run: tar --exclude='.next/cache' -cf vercel-prebuilt.tar .vercel .next
 
       # Pass the packed prebuilt artifact to the deploy job.
       - name: Upload prebuilt Vercel artifact

@@ -1,0 +1,50 @@
+{
+	"series": "Kuroko’s Basketball",
+	"characters": [
+		{
+			"id": "akashi",
+			"name": "Seijūrō Akashi",
+			"v": "ad0a309d"
+		},
+		{
+			"id": "aomine",
+			"name": "Daiki Aomine",
+			"v": "d062feab"
+		},
+		{
+			"id": "kagami",
+			"name": "Taiga Kagami",
+			"v": "b7b55e3e"
+		},
+		{
+			"id": "kise",
+			"name": "Ryōta Kise",
+			"v": "01ef948f"
+		},
+		{
+			"id": "kuroko",
+			"name": "Tetsuya Kuroko",
+			"v": "bb52c9c1"
+		},
+		{
+			"id": "midorima",
+			"name": "Shintarō Midorima",
+			"v": "fc5b9dfb"
+		},
+		{
+			"id": "momoi",
+			"name": "Satsuki Momoi",
+			"v": "431d8420"
+		},
+		{
+			"id": "murasakibara",
+			"name": "Atsushi Murasakibara",
+			"v": "d5e49f10"
+		},
+		{
+			"id": "riko-aida",
+			"name": "Riko Aida",
+			"v": "45ff1747"
+		}
+	]
+}

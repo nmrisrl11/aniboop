@@ -25,6 +25,7 @@ import jujutsuKaisen from "./jujutsu-kaisen.json";
 import dandadan from "./dandadan.json";
 import inazumaElevenGo from "./inazuma-eleven-go.json";
 import mobPsycho100 from "./mob-psycho-100.json";
+import kurokosBasketball from "./kurokos-basketball.json";
 
 export type SeriesCharacter = {
 	id: string;
@@ -65,4 +66,5 @@ export const SERIES_CATALOGS: readonly SeriesCatalog[] = [
 	dandadan,
 	inazumaElevenGo,
 	mobPsycho100,
+	kurokosBasketball,
 ];

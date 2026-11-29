@@ -73,3 +73,47 @@
 		}
 	}
 }
+
+@property --scroll-fade-start {
+	syntax: "<length>";
+	inherits: false;
+	initial-value: 0px;
+}
+
+@property --scroll-fade-end {
+	syntax: "<length>";
+	inherits: false;
+	initial-value: 0px;
+}
+
+@keyframes reveal-scroll-fade-start {
+	to {
+		--scroll-fade-start: var(--scroll-fade-size);
+	}
+}
+
+@keyframes hide-scroll-fade-end {
+	from {
+		--scroll-fade-end: var(--scroll-fade-size);
+	}
+}
+
+@utility scroll-fade-y {
+	@supports (animation-timeline: scroll(self block)) {
+		--scroll-fade-size: 1.5rem;
+		scroll-padding-block: var(--scroll-fade-size);
+		mask:
+			linear-gradient(black, black) no-clip subtract,
+			linear-gradient(to bottom, black, transparent) 0 0 / 100% var(--scroll-fade-start) no-repeat
+				no-clip,
+			linear-gradient(to bottom, transparent, black) 0 100% / 100% var(--scroll-fade-end) no-repeat
+				no-clip;
+		animation:
+			reveal-scroll-fade-start linear both,
+			hide-scroll-fade-end linear both;
+		animation-timeline: scroll(self block);
+		animation-range:
+			0 var(--scroll-fade-size),
+			calc(100% - var(--scroll-fade-size)) 100%;
+	}
+}

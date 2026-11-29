@@ -136,14 +136,18 @@ jobs:
           path: playwright-report/
           retention-days: 7
 
-      # Pass the tested .vercel/output build to the deploy job so Vercel doesn't rebuild.
+      # Archive .vercel/ (preserving symlinks) so the deploy job can upload the tested build without rebuilding.
+      - name: Pack prebuilt Vercel artifact
+        if: steps.build.outputs.prebuilt == 'true'
+        run: tar -cf vercel-prebuilt.tar .vercel
+
+      # Pass the packed prebuilt artifact to the deploy job.
       - name: Upload prebuilt Vercel artifact
         if: steps.build.outputs.prebuilt == 'true'
         uses: actions/upload-artifact@v4
         with:
           name: vercel-prebuilt
-          path: .vercel/
-          include-hidden-files: true
+          path: vercel-prebuilt.tar
           retention-days: 1
 
   deploy:
@@ -155,18 +159,29 @@ jobs:
       name: production
       url: ${{ steps.deploy.outputs.url }}
     steps:
-      # Install Node.js 22 to run the Vercel CLI.
+      # Fetch the repository so package-lock.json and project paths match the prebuilt trace.
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      # Install Node.js 22 with npm cache for fast dependency restoration.
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
           node-version: 22
+          cache: npm
 
-      # Retrieve the prebuilt .vercel/output artifact produced and tested in build-and-e2e.
+      # Restore node_modules referenced by Next.js/.vercel/output traced file manifests.
+      - name: Install dependencies
+        run: npm ci
+
+      # Retrieve and unpack the prebuilt .vercel/output artifact produced and tested in build-and-e2e.
       - name: Download prebuilt Vercel artifact
         uses: actions/download-artifact@v4
         with:
           name: vercel-prebuilt
-          path: .vercel
+
+      - name: Unpack prebuilt Vercel artifact
+        run: tar -xf vercel-prebuilt.tar && rm -f vercel-prebuilt.tar
 
       # Upload the prebuilt production artifact directly to Vercel without running a remote build.
       - name: Deploy prebuilt artifact to Vercel

@@ -3,6 +3,7 @@
 import { BoopPlaygroundIcon, BoopSurpriseIcon } from "@/components/icons";
 import { Button } from "@/components/ui/button";
 import { BloomImageLoader } from "@/components/ui/image-loader";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import type { GalleryCharacter } from "@/data/characters";
 import { useCopy } from "@/hooks/use-copy";
@@ -16,14 +17,29 @@ import {
 	ArrowUpRightIcon,
 	CheckIcon,
 	DownloadIcon,
+	Grid3x3Icon,
 	HeartIcon,
 	Link2Icon,
 	LoaderCircleIcon,
 	ShieldAlertIcon,
+	StickerIcon,
 } from "lucide-react";
+import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useEffect, useId, useState } from "react";
 import { getSpriteStyle } from "./character-details-utils";
+
+const CharacterStickerStudio = dynamic(
+	() => import("./character-sticker-studio").then((mod) => mod.CharacterStickerStudio),
+	{
+		ssr: false,
+		loading: () => (
+			<div className="flex min-h-56 items-center justify-center rounded-2xl border border-border/70 bg-muted/30 corner-squircle squircle:rounded-[32px]">
+				<BloomImageLoader className="size-24" />
+			</div>
+		),
+	},
+);
 
 const copy = brand.characterDetails;
 const LOADER_FADE_MS = 220;
@@ -241,137 +257,158 @@ export function CharacterDetailsContent({
 	return (
 		<>
 			<div className="catalog-scrollbar flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto overscroll-contain px-5 py-4 sm:px-6 sm:py-5">
-				{/* Resolution + Format side-by-side controls */}
-				<div className="grid grid-cols-1 gap-3 rounded-2xl border border-border/70 bg-muted/30 p-3.5 corner-squircle sm:grid-cols-[minmax(0,1fr)_11.25rem] sm:gap-3.5 squircle:rounded-[32px]">
-					<div className="flex flex-col gap-2">
-						<div className="flex items-center justify-between gap-2 px-0.5">
-							<span id={qualityLabelId} className="text-xs font-semibold text-foreground">
-								{copy.qualityLabel}
-							</span>
-							<span id={qualityDescriptionId} className="text-xs text-muted-foreground">
-								{quality === "1080" ? copy.qualityHDDescription : copy.qualityWebDescription}
-							</span>
-						</div>
-						<div
-							role="group"
-							aria-labelledby={qualityLabelId}
-							aria-describedby={qualityDescriptionId}
-							className={SEGMENT_TRACK_CLASS}
-						>
-							{QUALITY_OPTIONS.map((option) => {
-								const active = quality === option.value;
-								return (
-									<button
-										key={option.value}
-										type="button"
-										aria-pressed={active}
-										onClick={() => setQuality(option.value)}
-										className={cn(
-											SEGMENT_BUTTON_CLASS,
-											active
-												? "bg-card text-foreground shadow-xs"
-												: "text-muted-foreground hover:text-foreground",
-										)}
-									>
-										{option.label}
-									</button>
-								);
-							})}
-						</div>
-					</div>
+				<Tabs defaultValue="sheets" className="gap-4">
+					<TabsList className="grid w-full grid-cols-2 border border-border/50 bg-muted/40">
+						<TabsTrigger value="sheets" className="cursor-pointer gap-1.5 text-xs sm:text-xs">
+							<Grid3x3Icon className="size-3.5" aria-hidden="true" />
+							<span>{copy.tabSheets}</span>
+						</TabsTrigger>
+						<TabsTrigger value="stickers" className="cursor-pointer gap-1.5 text-xs sm:text-xs">
+							<StickerIcon className="size-3.5" aria-hidden="true" />
+							<span>{copy.tabStickers}</span>
+						</TabsTrigger>
+					</TabsList>
 
-					<div className="flex flex-col gap-2 sm:border-l sm:border-border/70 sm:pl-3.5">
-						<span id={formatLabelId} className="px-0.5 text-xs font-semibold text-foreground">
-							{copy.formatLabel}
-						</span>
-						<div role="group" aria-labelledby={formatLabelId} className={SEGMENT_TRACK_CLASS}>
-							{FORMAT_OPTIONS.map((option) => {
-								const active = format === option.value;
-								return (
-									<button
-										key={option.value}
-										type="button"
-										aria-pressed={active}
-										onClick={() => setFormat(option.value)}
-										className={cn(
-											SEGMENT_BUTTON_CLASS,
-											active
-												? "bg-card text-foreground shadow-xs"
-												: "text-muted-foreground hover:text-foreground",
-										)}
-									>
-										{option.label}
-									</button>
-								);
-							})}
-						</div>
-					</div>
-				</div>
+					<TabsContent value="sheets" className="flex flex-col gap-4">
+						{/* Resolution + Format side-by-side controls */}
+						<div className="grid grid-cols-1 gap-3 rounded-2xl border border-border/70 bg-muted/30 p-3.5 corner-squircle sm:grid-cols-[minmax(0,1fr)_11.25rem] sm:gap-3.5 squircle:rounded-[32px]">
+							<div className="flex flex-col gap-2">
+								<div className="flex items-center justify-between gap-2 px-0.5">
+									<span id={qualityLabelId} className="text-xs font-semibold text-foreground">
+										{copy.qualityLabel}
+									</span>
+									<span id={qualityDescriptionId} className="text-xs text-muted-foreground">
+										{quality === "1080" ? copy.qualityHDDescription : copy.qualityWebDescription}
+									</span>
+								</div>
+								<div
+									role="group"
+									aria-labelledby={qualityLabelId}
+									aria-describedby={qualityDescriptionId}
+									className={SEGMENT_TRACK_CLASS}
+								>
+									{QUALITY_OPTIONS.map((option) => {
+										const active = quality === option.value;
+										return (
+											<button
+												key={option.value}
+												type="button"
+												aria-pressed={active}
+												onClick={() => setQuality(option.value)}
+												className={cn(
+													SEGMENT_BUTTON_CLASS,
+													active
+														? "bg-card text-foreground shadow-xs"
+														: "text-muted-foreground hover:text-foreground",
+												)}
+											>
+												{option.label}
+											</button>
+										);
+									})}
+								</div>
+							</div>
 
-				{/* Asset Download Cards with compact inline Download both action */}
-				<div className="flex flex-col gap-2.5">
-					<div className="flex items-center justify-between gap-2 px-0.5">
-						<span className="text-xs font-semibold text-muted-foreground">{copy.sheetsLabel}</span>
-						{onDownloadMultiple && (
-							<Button
-								type="button"
-								variant="ghost"
-								size="xs"
-								disabled={downloading}
-								aria-busy={downloading || undefined}
-								onClick={handleDownloadBoth}
-								className="h-7 gap-1.5 px-2 text-xs font-semibold text-primary transition-[transform,color,background-color] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] hover:bg-primary/10 hover:text-primary active:scale-[0.97] motion-reduce:transition-none motion-reduce:active:scale-100"
-							>
-								{downloading ? (
-									<>
-										<LoaderCircleIcon
-											className="size-3.5 animate-spin motion-reduce:animate-none"
-											aria-hidden="true"
-										/>
-										<span>{copy.downloading}</span>
-									</>
-								) : (
-									<>
-										<DownloadIcon className="size-3.5" aria-hidden="true" />
-										<span>{copy.downloadBoth}</span>
-									</>
+							<div className="flex flex-col gap-2 sm:border-l sm:border-border/70 sm:pl-3.5">
+								<span id={formatLabelId} className="px-0.5 text-xs font-semibold text-foreground">
+									{copy.formatLabel}
+								</span>
+								<div role="group" aria-labelledby={formatLabelId} className={SEGMENT_TRACK_CLASS}>
+									{FORMAT_OPTIONS.map((option) => {
+										const active = format === option.value;
+										return (
+											<button
+												key={option.value}
+												type="button"
+												aria-pressed={active}
+												onClick={() => setFormat(option.value)}
+												className={cn(
+													SEGMENT_BUTTON_CLASS,
+													active
+														? "bg-card text-foreground shadow-xs"
+														: "text-muted-foreground hover:text-foreground",
+												)}
+											>
+												{option.label}
+											</button>
+										);
+									})}
+								</div>
+							</div>
+						</div>
+
+						{/* Asset Download Cards with compact inline Download both action */}
+						<div className="flex flex-col gap-2.5">
+							<div className="flex items-center justify-between gap-2 px-0.5">
+								<span className="text-xs font-semibold text-muted-foreground">
+									{copy.sheetsLabel}
+								</span>
+								{onDownloadMultiple && (
+									<Button
+										type="button"
+										variant="ghost"
+										size="xs"
+										disabled={downloading}
+										aria-busy={downloading || undefined}
+										onClick={handleDownloadBoth}
+										className="h-7 gap-1.5 px-2 text-xs font-semibold text-primary transition-[transform,color,background-color] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] hover:bg-primary/10 hover:text-primary active:scale-[0.97] motion-reduce:transition-none motion-reduce:active:scale-100"
+									>
+										{downloading ? (
+											<>
+												<LoaderCircleIcon
+													className="size-3.5 animate-spin motion-reduce:animate-none"
+													aria-hidden="true"
+												/>
+												<span>{copy.downloading}</span>
+											</>
+										) : (
+											<>
+												<DownloadIcon className="size-3.5" aria-hidden="true" />
+												<span>{copy.downloadBoth}</span>
+											</>
+										)}
+									</Button>
 								)}
-							</Button>
-						)}
-					</div>
-					<div className="grid gap-3 sm:grid-cols-2">
-						<AssetDownloadCard
-							sheet={galleryDirections}
-							cell={4}
-							previewAlt={`${name} directions sheet preview`}
-							title={copy.directions}
-							description={copy.directionsDescription}
-							actionLabel={copy.downloadDirections}
-							downloading={isDownloading(directionsAsset.url)}
-							onDownload={() =>
-								onDownload(directionsAsset.url, directionsAsset.filename, {
-									fallbackUrl: galleryDirections,
-									format,
-								})
-							}
-						/>
-						<AssetDownloadCard
-							sheet={reactions}
-							cell={2}
-							previewAlt={`${name} reactions sheet preview`}
-							title={copy.reactions}
-							description={copy.reactionsDescription}
-							actionLabel={copy.downloadReactions}
-							downloading={isDownloading(reactionsAsset.url)}
-							onDownload={() =>
-								onDownload(reactionsAsset.url, reactionsAsset.filename, {
-									fallbackUrl: reactions,
-									format,
-								})
-							}
-						/>
-					</div>
-				</div>
+							</div>
+							<div className="grid gap-3 sm:grid-cols-2">
+								<AssetDownloadCard
+									sheet={galleryDirections}
+									cell={4}
+									previewAlt={`${name} directions sheet preview`}
+									title={copy.directions}
+									description={copy.directionsDescription}
+									actionLabel={copy.downloadDirections}
+									downloading={isDownloading(directionsAsset.url)}
+									onDownload={() =>
+										onDownload(directionsAsset.url, directionsAsset.filename, {
+											fallbackUrl: galleryDirections,
+											format,
+										})
+									}
+								/>
+								<AssetDownloadCard
+									sheet={reactions}
+									cell={2}
+									previewAlt={`${name} reactions sheet preview`}
+									title={copy.reactions}
+									description={copy.reactionsDescription}
+									actionLabel={copy.downloadReactions}
+									downloading={isDownloading(reactionsAsset.url)}
+									onDownload={() =>
+										onDownload(reactionsAsset.url, reactionsAsset.filename, {
+											fallbackUrl: reactions,
+											format,
+										})
+									}
+								/>
+							</div>
+						</div>
+					</TabsContent>
+
+					<TabsContent value="stickers">
+						<CharacterStickerStudio character={character} />
+					</TabsContent>
+				</Tabs>
 
 				{/* License and usage terms */}
 				<section className="flex items-start gap-3 rounded-xl border border-border bg-background p-3.5 corner-squircle sm:p-4 dark:bg-input/30 squircle:rounded-3xl">

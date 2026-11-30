@@ -4,11 +4,12 @@ import { Mascot, type BoopOrder, type ReactMeta } from "@/components/mascot/masc
 import { BloomImageLoader } from "@/components/ui/image-loader";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import type { GalleryCharacter } from "@/data/characters";
+import { useStickerCopy } from "@/hooks/use-sticker-copy";
 import { brand } from "@/lib/brand";
 import { decodeImage, isImageDecoded } from "@/lib/image-decode";
 import type { Reaction } from "@/lib/mascot-sprites";
 import { cn } from "@/lib/utils";
-import { HeartIcon, Maximize2Icon } from "lucide-react";
+import { CheckIcon, HeartIcon, LoaderCircleIcon, Maximize2Icon, StickerIcon } from "lucide-react";
 import {
 	memo,
 	useCallback,
@@ -70,6 +71,13 @@ const CharacterTile = memo(function CharacterTile({
 	const [dismissedPreview, setDismissedPreview] = useState<string | null>(() =>
 		isImageDecoded(preview) ? preview : null,
 	);
+	const {
+		announcement: stickerAnnouncement,
+		copying: copyingSticker,
+		copied: stickerCopied,
+		failed: stickerCopyFailed,
+		copySticker,
+	} = useStickerCopy();
 
 	const activeStatus =
 		decodeState?.url === preview
@@ -186,50 +194,126 @@ const CharacterTile = memo(function CharacterTile({
 					/>
 				)}
 			</div>
-			{visibility === "focusable" && previewSettled && onToggleFavorite && (
-				<Tooltip>
-					<TooltipTrigger asChild>
-						<button
-							type="button"
-							tabIndex={visibility === "focusable" ? 0 : -1}
-							aria-pressed={isFavorite}
-							onClick={() => onToggleFavorite(character.id)}
-							className={cn(
-								"absolute top-2.5 left-2.5 z-10 flex size-8 items-center justify-center rounded-lg transition-[transform,opacity,color,background-color] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] corner-squircle hover:bg-muted focus-visible:scale-100 focus-visible:opacity-100 focus-visible:outline-2 focus-visible:outline-ring active:scale-90 motion-reduce:scale-100 motion-reduce:transition-opacity motion-reduce:active:scale-100 max-md:top-1.5 max-md:left-1.5 max-md:size-10 max-md:scale-100 squircle:rounded-full",
-								isFavorite
-									? "scale-100 text-rose-500 opacity-100"
-									: "scale-90 text-muted-foreground opacity-0 group-hover/tile:scale-100 group-hover/tile:opacity-100 hover:text-foreground max-md:opacity-80",
-							)}
-							aria-label={`${isFavorite ? brand.galleryControls.removeFromFavorites : brand.galleryControls.addToFavorites}: ${character.name}`}
+			{visibility === "focusable" && previewSettled && (
+				<>
+					{/* Quiet favorite indicator at rest; fades out seamlessly when the action pill reveals */}
+					{isFavorite && !(copyingSticker || stickerCopied || stickerCopyFailed) && (
+						<span
+							aria-hidden="true"
+							className="pointer-events-none absolute top-3 right-3 z-10 flex size-6 items-center justify-center text-rose-500 transition-opacity duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] group-focus-within/tile:opacity-0 group-hover/tile:opacity-0 motion-reduce:transition-none max-md:hidden"
 						>
-							<HeartIcon
-								className={cn("size-3.5 max-md:size-4", isFavorite && "fill-current")}
-								aria-hidden="true"
-							/>
-						</button>
-					</TooltipTrigger>
-					<TooltipContent side="top">
-						{isFavorite
-							? brand.galleryControls.removeFromFavorites
-							: brand.galleryControls.addToFavorites}
-					</TooltipContent>
-				</Tooltip>
-			)}
-			{visibility === "focusable" && previewSettled && onSelectCharacter && (
-				<Tooltip>
-					<TooltipTrigger asChild>
-						<button
-							type="button"
-							tabIndex={visibility === "focusable" ? 0 : -1}
-							onClick={() => onSelectCharacter(character)}
-							className="absolute top-2.5 right-2.5 z-10 flex size-8 scale-80 items-center justify-center rounded-lg text-muted-foreground opacity-0 transition-all duration-200 ease-[cubic-bezier(0.34,1.56,0.64,1)] corner-squircle group-hover/tile:scale-100 group-hover/tile:opacity-100 hover:scale-110 hover:bg-muted hover:text-foreground focus-visible:scale-100 focus-visible:opacity-100 focus-visible:outline-2 focus-visible:outline-ring active:scale-95 motion-reduce:scale-100 motion-reduce:transition-opacity max-md:top-1.5 max-md:right-1.5 max-md:size-10 max-md:scale-100 max-md:opacity-100 squircle:rounded-full"
-							aria-label={`${brand.characterDetails.viewAndDownload}: ${character.name}`}
-						>
-							<Maximize2Icon className="size-3.5 max-md:size-4" aria-hidden="true" />
-						</button>
-					</TooltipTrigger>
-					<TooltipContent side="top">{brand.characterDetails.viewAndDownload}</TooltipContent>
-				</Tooltip>
+							<HeartIcon className="size-3.5 fill-current" />
+						</span>
+					)}
+					<div
+						className={cn(
+							"absolute top-2.5 right-2.5 z-10 flex flex-col items-center gap-0.5 rounded-xl border border-border/60 bg-card/90 p-0.5 shadow-xs backdrop-blur-xs transition-[transform,opacity] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] corner-squircle motion-reduce:scale-100 motion-reduce:transition-opacity max-md:top-2 max-md:right-2 max-md:scale-100 max-md:opacity-95 squircle:rounded-2xl",
+							copyingSticker || stickerCopied || stickerCopyFailed
+								? "scale-100 opacity-100"
+								: "scale-95 opacity-0 group-focus-within/tile:scale-100 group-focus-within/tile:opacity-100 group-hover/tile:scale-100 group-hover/tile:opacity-100",
+						)}
+					>
+						{onToggleFavorite && (
+							<Tooltip>
+								<TooltipTrigger asChild>
+									<button
+										type="button"
+										tabIndex={visibility === "focusable" ? 0 : -1}
+										aria-pressed={isFavorite}
+										onClick={() => onToggleFavorite(character.id)}
+										className={cn(
+											"flex size-7 cursor-pointer items-center justify-center rounded-lg transition-[transform,color,background-color] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] corner-squircle focus-visible:outline-2 focus-visible:outline-ring active:scale-95 motion-reduce:transition-none motion-reduce:active:scale-100 max-md:size-8 pointer-fine:hover:bg-muted squircle:rounded-xl",
+											isFavorite
+												? "text-rose-500"
+												: "text-muted-foreground pointer-fine:hover:text-foreground",
+										)}
+										aria-label={`${isFavorite ? brand.galleryControls.removeFromFavorites : brand.galleryControls.addToFavorites}: ${character.name}`}
+									>
+										<HeartIcon
+											className={cn("size-3.5 max-md:size-4", isFavorite && "fill-current")}
+											aria-hidden="true"
+										/>
+									</button>
+								</TooltipTrigger>
+								<TooltipContent side="top">
+									{isFavorite
+										? brand.galleryControls.removeFromFavorites
+										: brand.galleryControls.addToFavorites}
+								</TooltipContent>
+							</Tooltip>
+						)}
+						<Tooltip>
+							<TooltipTrigger asChild>
+								<button
+									type="button"
+									tabIndex={visibility === "focusable" ? 0 : -1}
+									data-copied={stickerCopied ? "" : undefined}
+									data-failed={stickerCopyFailed ? "" : undefined}
+									aria-busy={copyingSticker || undefined}
+									onClick={() => {
+										void copySticker({
+											character,
+											copiedLabel: brand.galleryControls.stickerCopied,
+											failedLabel: brand.galleryControls.copyStickerFailed,
+										});
+									}}
+									className={cn(
+										"flex size-7 cursor-pointer items-center justify-center rounded-lg transition-[transform,color,background-color] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] corner-squircle focus-visible:outline-2 focus-visible:outline-ring active:scale-95 motion-reduce:transition-none motion-reduce:active:scale-100 max-md:size-8 pointer-fine:hover:bg-muted squircle:rounded-xl",
+										stickerCopied
+											? "text-primary"
+											: copyingSticker || stickerCopyFailed
+												? "text-foreground"
+												: "text-muted-foreground pointer-fine:hover:text-foreground",
+									)}
+									aria-label={`${
+										stickerCopied
+											? brand.galleryControls.stickerCopied
+											: stickerCopyFailed
+												? brand.galleryControls.copyStickerFailed
+												: brand.galleryControls.copySticker
+									}: ${character.name}`}
+								>
+									{copyingSticker ? (
+										<LoaderCircleIcon
+											className="size-3.5 animate-spin motion-reduce:animate-none max-md:size-4"
+											aria-hidden="true"
+										/>
+									) : stickerCopied ? (
+										<CheckIcon className="size-3.5 max-md:size-4" aria-hidden="true" />
+									) : (
+										<StickerIcon className="size-3.5 max-md:size-4" aria-hidden="true" />
+									)}
+								</button>
+							</TooltipTrigger>
+							<TooltipContent side="top">
+								{stickerCopied
+									? brand.galleryControls.stickerCopied
+									: stickerCopyFailed
+										? brand.galleryControls.copyStickerFailed
+										: brand.galleryControls.copySticker}
+							</TooltipContent>
+						</Tooltip>
+						{onSelectCharacter && (
+							<Tooltip>
+								<TooltipTrigger asChild>
+									<button
+										type="button"
+										tabIndex={visibility === "focusable" ? 0 : -1}
+										onClick={() => onSelectCharacter(character)}
+										className="flex size-7 cursor-pointer items-center justify-center rounded-lg text-muted-foreground transition-[transform,color,background-color] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] corner-squircle focus-visible:outline-2 focus-visible:outline-ring active:scale-95 motion-reduce:transition-none motion-reduce:active:scale-100 max-md:size-8 pointer-fine:hover:bg-muted pointer-fine:hover:text-foreground squircle:rounded-xl"
+										aria-label={`${brand.characterDetails.viewAndDownload}: ${character.name}`}
+									>
+										<Maximize2Icon className="size-3.5 max-md:size-4" aria-hidden="true" />
+									</button>
+								</TooltipTrigger>
+								<TooltipContent side="top">{brand.characterDetails.viewAndDownload}</TooltipContent>
+							</Tooltip>
+						)}
+					</div>
+					<span className="sr-only" role="status" aria-live="polite">
+						{stickerAnnouncement}
+					</span>
+				</>
 			)}
 			<div
 				className={cn(

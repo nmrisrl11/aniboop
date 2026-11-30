@@ -68,6 +68,9 @@ function aim(box: DOMRect, x: number, y: number, sector: number, deadZone: numbe
 export type BoopOrder = "cycle" | "random" | "escalate";
 export type ReactSource = "user" | "wave";
 export type ReactMeta = { source: ReactSource };
+export type LockedMascotFrame =
+	| { sheet: "directions"; cell: number }
+	| { sheet: "reactions"; reaction: Reaction };
 
 export type MascotProps = {
 	/** URLs of the matching 3×3 sprite sheets. */
@@ -92,6 +95,10 @@ export type MascotProps = {
 	releaseReaction?: Reaction;
 	/** Distance in pixels at which a pending hold yields to a drag. */
 	dragThreshold?: number;
+	/** Lock the mascot onto a specific 3×3 cell for frame inspection. */
+	lockedFrame?: LockedMascotFrame | null;
+	/** Called when the user interacts with a locked mascot to resume live mode. */
+	onUnlockFrame?: () => void;
 	/** Called when an expression is shown. */
 	onReact?: (reaction: Reaction, meta?: ReactMeta) => void;
 };
@@ -123,6 +130,8 @@ function MascotButton({
 	pinchReaction = "surprised",
 	releaseReaction = "delighted",
 	dragThreshold = 5,
+	lockedFrame = null,
+	onUnlockFrame,
 	onReact,
 }: MascotProps) {
 	const buttonRef = useRef<HTMLButtonElement>(null);
@@ -417,6 +426,7 @@ function MascotButton({
 		dragThreshold,
 		onPress: preview ? undefined : () => void loadReactions(),
 		onSqueeze: (pinching) => {
+			if (lockedFrame) onUnlockFrame?.();
 			animation.current?.cancel();
 			if (!pinching) animate(PINCH_WOBBLE, { duration: 280, iterations: Infinity });
 			void play([
@@ -450,16 +460,23 @@ function MascotButton({
 				{ at: 750, expression: null },
 			]);
 		},
-		onBoop: () => boop("user"),
+		onBoop: () => {
+			if (lockedFrame) onUnlockFrame?.();
+			boop("user");
+		},
 	});
 
 	const direction = trackPointer && sector !== -1 ? CLOCKWISE_CELLS[sector] : CENTER_CELL;
 	const spriteStyle =
-		reaction !== null
-			? sprite(reactions, REACTIONS.indexOf(reaction))
-			: preview && direction === CENTER_CELL
-				? sprite(preview)
-				: sprite(directions, direction);
+		lockedFrame !== null
+			? lockedFrame.sheet === "reactions"
+				? sprite(reactions, REACTIONS.indexOf(lockedFrame.reaction))
+				: sprite(directions, lockedFrame.cell)
+			: reaction !== null
+				? sprite(reactions, REACTIONS.indexOf(reaction))
+				: preview && direction === CENTER_CELL
+					? sprite(preview)
+					: sprite(directions, direction);
 
 	return (
 		<button

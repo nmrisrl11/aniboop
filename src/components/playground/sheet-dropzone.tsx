@@ -2,24 +2,28 @@
 
 import type { AniBoopIcon } from "@/components/icons";
 import { Button } from "@/components/ui/button";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { brand } from "@/lib/brand";
+import { validateSpriteSheet } from "@/lib/sheet-validation";
 import { cn } from "@/lib/utils";
 import {
 	AlertTriangleIcon,
 	CheckCircle2Icon,
+	InfoIcon,
 	UploadIcon,
 	XIcon,
 	type LucideIcon,
 } from "lucide-react";
 import Image from "next/image";
-import { useId, useRef, useState, type ChangeEvent, type DragEvent } from "react";
+import { useId, useMemo, useRef, useState, type ChangeEvent, type DragEvent } from "react";
 
 export type UploadedSheet = {
 	url: string;
 	name: string;
 	width: number;
 	height: number;
+	hasTransparency?: boolean | null;
 };
 
 type SheetDropzoneProps = {
@@ -49,7 +53,18 @@ export function SheetDropzone({
 	const dragDepth = useRef(0);
 	const [isDragging, setIsDragging] = useState(false);
 
-	const isNonSquare = sheet !== null && sheet.width !== sheet.height;
+	const issues = useMemo(
+		() =>
+			sheet
+				? validateSpriteSheet({
+						width: sheet.width,
+						height: sheet.height,
+						hasTransparency: sheet.hasTransparency,
+					})
+				: [],
+		[sheet],
+	);
+	const hasWarnings = issues.some((issue) => issue.severity === "warning");
 
 	function handleInputChange(event: ChangeEvent<HTMLInputElement>) {
 		const files = event.target.files;
@@ -134,7 +149,14 @@ export function SheetDropzone({
 
 					<div className="min-w-0 flex-1">
 						<div className="flex items-center gap-1.5">
-							<CheckCircle2Icon className="size-3.5 shrink-0 text-primary" aria-hidden="true" />
+							{hasWarnings ? (
+								<AlertTriangleIcon
+									className="size-3.5 shrink-0 text-amber-600 dark:text-amber-400"
+									aria-hidden="true"
+								/>
+							) : (
+								<CheckCircle2Icon className="size-3.5 shrink-0 text-primary" aria-hidden="true" />
+							)}
 							<span className="text-xs font-semibold text-foreground">{label}</span>
 							<span className="font-mono text-[11px] text-muted-foreground tabular-nums">
 								{sheet.width}×{sheet.height}
@@ -146,7 +168,7 @@ export function SheetDropzone({
 							</TooltipTrigger>
 							<TooltipContent side="top">{sheet.name}</TooltipContent>
 						</Tooltip>
-						<div className="mt-1.5 flex items-center gap-1.5">
+						<div className="mt-1.5 flex flex-wrap items-center gap-1.5">
 							<Button
 								type="button"
 								variant="outline"
@@ -157,6 +179,65 @@ export function SheetDropzone({
 								<UploadIcon className="size-3" aria-hidden="true" />
 								{copy.replaceSheet}
 							</Button>
+
+							{issues.length > 0 && (
+								<Popover>
+									<PopoverTrigger asChild>
+										<button
+											type="button"
+											aria-label={`${label} sheet validation: ${issues.length} ${issues.length === 1 ? "issue" : "issues"}`}
+											className={cn(
+												"inline-flex h-6 items-center gap-1 rounded-md border px-2 text-[11px] font-medium transition-[transform,color,background-color,border-color] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] corner-squircle focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring active:scale-[0.97] motion-reduce:transition-none motion-reduce:active:scale-100 squircle:rounded-xl",
+												hasWarnings
+													? "border-amber-500/30 bg-amber-500/10 text-amber-700 hover:bg-amber-500/15 dark:text-amber-300"
+													: "border-border bg-muted/60 text-muted-foreground hover:text-foreground",
+											)}
+										>
+											{hasWarnings ? (
+												<AlertTriangleIcon className="size-3 shrink-0" aria-hidden="true" />
+											) : (
+												<InfoIcon className="size-3 shrink-0" aria-hidden="true" />
+											)}
+											<span className="tabular-nums">
+												{issues.length} {issues.length === 1 ? "issue" : "issues"}
+											</span>
+										</button>
+									</PopoverTrigger>
+									<PopoverContent align="start" side="bottom" sideOffset={6} className="w-72 p-3">
+										<div className="flex items-center justify-between gap-2 border-b border-border/70 pb-2">
+											<span className="text-xs font-semibold text-foreground">
+												{label} sheet checks
+											</span>
+											<span className="font-mono text-[11px] text-muted-foreground tabular-nums">
+												{sheet.width}×{sheet.height}
+											</span>
+										</div>
+										<ul role="status" className="flex flex-col gap-2">
+											{issues.map((issue) => (
+												<li
+													key={issue.code}
+													className={cn(
+														"flex items-start gap-2 text-xs leading-snug",
+														issue.severity === "warning"
+															? "text-amber-700 dark:text-amber-300"
+															: "text-muted-foreground",
+													)}
+												>
+													{issue.severity === "warning" ? (
+														<AlertTriangleIcon
+															className="mt-0.5 size-3.5 shrink-0"
+															aria-hidden="true"
+														/>
+													) : (
+														<InfoIcon className="mt-0.5 size-3.5 shrink-0" aria-hidden="true" />
+													)}
+													<span>{issue.message}</span>
+												</li>
+											))}
+										</ul>
+									</PopoverContent>
+								</Popover>
+							)}
 						</div>
 					</div>
 
@@ -208,16 +289,6 @@ export function SheetDropzone({
 						<span className="mt-0.5 block text-xs text-muted-foreground">{hint}</span>
 					</span>
 				</label>
-			)}
-
-			{isNonSquare && (
-				<p
-					role="status"
-					className="mt-2 flex items-start gap-1.5 px-1 text-xs text-amber-700 dark:text-amber-300"
-				>
-					<AlertTriangleIcon className="mt-0.5 size-3.5 shrink-0" aria-hidden="true" />
-					<span>{copy.nonSquareWarning}</span>
-				</p>
 			)}
 
 			{error && (

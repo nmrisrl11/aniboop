@@ -34,6 +34,9 @@ export const metadata: Metadata = {
 	title: { default: brand.title, template: `%s | ${brand.name}` },
 	description: brand.description,
 	robots: publicSiteUrl ? undefined : { index: false, follow: true },
+	verification: {
+		google: "FwrZ1AiHXMeSI2oRzkRlvGF5KMkA5GeA4Rou43wiXM4",
+	},
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

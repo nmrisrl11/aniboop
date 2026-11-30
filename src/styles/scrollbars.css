@@ -1,3 +1,43 @@
+@layer base {
+	@media (forced-colors: none) {
+		html {
+			--page-scrollbar-thumb: color-mix(in oklab, var(--muted-foreground) 48%, var(--shell));
+
+			@supports not selector(::-webkit-scrollbar) {
+				scrollbar-width: thin;
+				scrollbar-color: var(--page-scrollbar-thumb) transparent;
+			}
+		}
+
+		html::-webkit-scrollbar {
+			width: 0.5rem;
+			height: 0.5rem;
+		}
+
+		html::-webkit-scrollbar-track {
+			background: var(--shell);
+		}
+
+		html::-webkit-scrollbar-thumb {
+			border: 2px solid transparent;
+			border-radius: 9999px;
+			background: var(--page-scrollbar-thumb) padding-box;
+		}
+
+		html::-webkit-scrollbar-thumb:hover {
+			background: var(--muted-foreground) padding-box;
+		}
+
+		html::-webkit-scrollbar-corner {
+			background: transparent;
+		}
+
+		html::-webkit-scrollbar-button {
+			display: none;
+		}
+	}
+}
+
 @utility catalog-scrollbar {
 	@media (forced-colors: none) {
 		--catalog-scrollbar-thumb: color-mix(in oklab, var(--muted-foreground) 60%, var(--card));

@@ -5,6 +5,7 @@ import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "cn";
 
 import { Button } from "@/components/ui/button";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { useCopy } from "@/hooks/use-copy";
 import { CheckIcon, ClipboardXIcon, CopyIcon } from "lucide-react";
 
@@ -94,29 +95,33 @@ function CodeBlockCopyButton({
 
 	return (
 		<>
-			<Button
-				data-slot="code-block-copy-button"
-				data-copied={copied || undefined}
-				variant={variant}
-				size={size}
-				aria-label={label}
-				title={label}
-				className={cn(className)}
-				onClick={async (event) => {
-					onClick?.(event);
-					if (event.defaultPrevented) return;
-					await copy(value);
-				}}
-				{...props}
-			>
-				{copied ? (
-					<CheckIcon aria-hidden="true" />
-				) : failed ? (
-					<ClipboardXIcon aria-hidden="true" className="text-destructive" />
-				) : (
-					<CopyIcon aria-hidden="true" />
-				)}
-			</Button>
+			<Tooltip>
+				<TooltipTrigger asChild>
+					<Button
+						data-slot="code-block-copy-button"
+						data-copied={copied || undefined}
+						variant={variant}
+						size={size}
+						aria-label={label}
+						className={cn(className)}
+						onClick={async (event) => {
+							onClick?.(event);
+							if (event.defaultPrevented) return;
+							await copy(value);
+						}}
+						{...props}
+					>
+						{copied ? (
+							<CheckIcon aria-hidden="true" />
+						) : failed ? (
+							<ClipboardXIcon aria-hidden="true" className="text-destructive" />
+						) : (
+							<CopyIcon aria-hidden="true" />
+						)}
+					</Button>
+				</TooltipTrigger>
+				<TooltipContent side="top">{label}</TooltipContent>
+			</Tooltip>
 			<span aria-live="polite" className="sr-only">
 				{failed
 					? "Couldn’t copy the example. You can still select and copy the code."

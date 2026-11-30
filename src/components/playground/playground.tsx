@@ -6,11 +6,13 @@ import {
 } from "@/components/catalog/character-catalog";
 import { BoopOrderSelect } from "@/components/header/boop-order-select";
 import { ReactionSoundToggle } from "@/components/header/reaction-sound-toggle";
+import { BoopDirectionsIcon, BoopPlaygroundIcon, BoopReactionsIcon } from "@/components/icons";
 import { AppShell } from "@/components/layout/app-shell";
 import { Mascot, type Reaction } from "@/components/mascot/mascot";
 import { SheetDropzone, type UploadedSheet } from "@/components/playground/sheet-dropzone";
 import { ThemeSwitcher } from "@/components/theme/theme-switcher";
 import { Button } from "@/components/ui/button";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { resolveGalleryCharacters, type CatalogCharacter } from "@/data/characters";
 import { useBoopOrder } from "@/hooks/use-boop-order";
 import { useReactionSound } from "@/hooks/use-reaction-sound";
@@ -20,10 +22,8 @@ import { CHARACTER_QUERY_KEY, characterQueryParser } from "@/lib/search-params";
 import {
 	ArrowLeftIcon,
 	ArrowUpRightIcon,
-	CompassIcon,
 	LayoutGridIcon,
 	ShieldCheckIcon,
-	SparklesIcon,
 	Trash2Icon,
 } from "lucide-react";
 import Image from "next/image";
@@ -318,7 +318,8 @@ export function Playground({ catalog }: { catalog: readonly CatalogCharacter[] }
 						<div className="flex items-center gap-2">
 							<Link
 								href="/"
-								title={brand.name}
+								title={copy.backToGallery}
+								aria-label={copy.backToGallery}
 								className="aniboop-logo-trigger flex items-center rounded-lg corner-squircle focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring squircle:rounded-xl"
 							>
 								<Image
@@ -364,7 +365,7 @@ export function Playground({ catalog }: { catalog: readonly CatalogCharacter[] }
 							size="sm"
 							className="mb-2 text-muted-foreground hover:text-foreground sm:hidden"
 						>
-							<Link href="/">
+							<Link href="/" title={copy.backToGallery}>
 								<ArrowLeftIcon className="size-3.5" aria-hidden="true" />
 								{copy.backToGallery}
 							</Link>
@@ -390,20 +391,24 @@ export function Playground({ catalog }: { catalog: readonly CatalogCharacter[] }
 											{copy.sheetsHeading}
 										</h2>
 										<div className="flex items-center gap-1">
-											<Button
-												type="button"
-												variant="ghost"
-												size="xs"
-												onClick={() => setCatalogOpen(true)}
-												title={copy.pickFromCatalog}
-												aria-label={copy.pickFromCatalog}
-												aria-haspopup="dialog"
-												aria-expanded={catalogOpen}
-												className="text-muted-foreground transition-[transform,color,background-color] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] hover:text-foreground active:scale-[0.97] motion-reduce:transition-none motion-reduce:active:scale-100"
-											>
-												<LayoutGridIcon className="size-3" aria-hidden="true" />
-												{brand.galleryControls.catalog}
-											</Button>
+											<Tooltip>
+												<TooltipTrigger asChild>
+													<Button
+														type="button"
+														variant="ghost"
+														size="xs"
+														onClick={() => setCatalogOpen(true)}
+														aria-label={copy.pickFromCatalog}
+														aria-haspopup="dialog"
+														aria-expanded={catalogOpen}
+														className="text-muted-foreground transition-[transform,color,background-color] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] hover:text-foreground active:scale-[0.97] motion-reduce:transition-none motion-reduce:active:scale-100"
+													>
+														<LayoutGridIcon className="size-3" aria-hidden="true" />
+														{brand.galleryControls.catalog}
+													</Button>
+												</TooltipTrigger>
+												<TooltipContent side="top">{copy.pickFromCatalog}</TooltipContent>
+											</Tooltip>
 											{hasAnySheet && (
 												<Button
 													type="button"
@@ -422,7 +427,7 @@ export function Playground({ catalog }: { catalog: readonly CatalogCharacter[] }
 									<SheetDropzone
 										label={copy.directionsLabel}
 										hint={copy.directionsHint}
-										icon={CompassIcon}
+										icon={BoopDirectionsIcon}
 										sheet={directions}
 										error={errors.directions}
 										onFilesSelected={(files) => handleFilesSelected("directions", files)}
@@ -437,7 +442,7 @@ export function Playground({ catalog }: { catalog: readonly CatalogCharacter[] }
 									<SheetDropzone
 										label={copy.reactionsLabel}
 										hint={copy.reactionsHint}
-										icon={SparklesIcon}
+										icon={BoopReactionsIcon}
 										sheet={reactions}
 										error={errors.reactions}
 										onFilesSelected={(files) => handleFilesSelected("reactions", files)}
@@ -512,7 +517,7 @@ export function Playground({ catalog }: { catalog: readonly CatalogCharacter[] }
 									) : (
 										<div className="flex max-w-xs flex-col items-center text-center">
 											<div className="flex size-20 items-center justify-center rounded-2xl border border-dashed border-input/70 bg-card/80 text-muted-foreground corner-squircle squircle:rounded-[32px]">
-												<SparklesIcon className="size-7" aria-hidden="true" />
+												<BoopPlaygroundIcon className="size-7" aria-hidden="true" />
 											</div>
 											<h2 className="mt-4 font-heading text-xl text-foreground">
 												{copy.emptyTitle}

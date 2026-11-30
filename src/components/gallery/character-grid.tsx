@@ -2,6 +2,7 @@
 
 import { Mascot, type BoopOrder, type ReactMeta } from "@/components/mascot/mascot";
 import { BloomImageLoader } from "@/components/ui/image-loader";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import type { GalleryCharacter } from "@/data/characters";
 import { brand } from "@/lib/brand";
 import { decodeImage, isImageDecoded } from "@/lib/image-decode";
@@ -186,37 +187,49 @@ const CharacterTile = memo(function CharacterTile({
 				)}
 			</div>
 			{visibility === "focusable" && previewSettled && onToggleFavorite && (
-				<button
-					type="button"
-					tabIndex={visibility === "focusable" ? 0 : -1}
-					aria-pressed={isFavorite}
-					onClick={() => onToggleFavorite(character.id)}
-					className={cn(
-						"absolute top-2.5 left-2.5 z-10 flex size-8 items-center justify-center rounded-lg transition-[transform,opacity,color,background-color] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] corner-squircle hover:bg-muted focus-visible:scale-100 focus-visible:opacity-100 focus-visible:outline-2 focus-visible:outline-ring active:scale-90 motion-reduce:scale-100 motion-reduce:transition-opacity motion-reduce:active:scale-100 max-md:top-1.5 max-md:left-1.5 max-md:size-10 max-md:scale-100 squircle:rounded-full",
-						isFavorite
-							? "scale-100 text-rose-500 opacity-100"
-							: "scale-90 text-muted-foreground opacity-0 group-hover/tile:scale-100 group-hover/tile:opacity-100 hover:text-foreground max-md:opacity-80",
-					)}
-					aria-label={`${isFavorite ? brand.galleryControls.removeFromFavorites : brand.galleryControls.addToFavorites}: ${character.name}`}
-					title={`${isFavorite ? brand.galleryControls.removeFromFavorites : brand.galleryControls.addToFavorites}: ${character.name}`}
-				>
-					<HeartIcon
-						className={cn("size-3.5 max-md:size-4", isFavorite && "fill-current")}
-						aria-hidden="true"
-					/>
-				</button>
+				<Tooltip>
+					<TooltipTrigger asChild>
+						<button
+							type="button"
+							tabIndex={visibility === "focusable" ? 0 : -1}
+							aria-pressed={isFavorite}
+							onClick={() => onToggleFavorite(character.id)}
+							className={cn(
+								"absolute top-2.5 left-2.5 z-10 flex size-8 items-center justify-center rounded-lg transition-[transform,opacity,color,background-color] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] corner-squircle hover:bg-muted focus-visible:scale-100 focus-visible:opacity-100 focus-visible:outline-2 focus-visible:outline-ring active:scale-90 motion-reduce:scale-100 motion-reduce:transition-opacity motion-reduce:active:scale-100 max-md:top-1.5 max-md:left-1.5 max-md:size-10 max-md:scale-100 squircle:rounded-full",
+								isFavorite
+									? "scale-100 text-rose-500 opacity-100"
+									: "scale-90 text-muted-foreground opacity-0 group-hover/tile:scale-100 group-hover/tile:opacity-100 hover:text-foreground max-md:opacity-80",
+							)}
+							aria-label={`${isFavorite ? brand.galleryControls.removeFromFavorites : brand.galleryControls.addToFavorites}: ${character.name}`}
+						>
+							<HeartIcon
+								className={cn("size-3.5 max-md:size-4", isFavorite && "fill-current")}
+								aria-hidden="true"
+							/>
+						</button>
+					</TooltipTrigger>
+					<TooltipContent side="top">
+						{isFavorite
+							? brand.galleryControls.removeFromFavorites
+							: brand.galleryControls.addToFavorites}
+					</TooltipContent>
+				</Tooltip>
 			)}
 			{visibility === "focusable" && previewSettled && onSelectCharacter && (
-				<button
-					type="button"
-					tabIndex={visibility === "focusable" ? 0 : -1}
-					onClick={() => onSelectCharacter(character)}
-					className="absolute top-2.5 right-2.5 z-10 flex size-8 scale-80 items-center justify-center rounded-lg text-muted-foreground opacity-0 transition-all duration-200 ease-[cubic-bezier(0.34,1.56,0.64,1)] corner-squircle group-hover/tile:scale-100 group-hover/tile:opacity-100 hover:scale-110 hover:bg-muted hover:text-foreground focus-visible:scale-100 focus-visible:opacity-100 focus-visible:outline-2 focus-visible:outline-ring active:scale-95 motion-reduce:scale-100 motion-reduce:transition-opacity max-md:top-1.5 max-md:right-1.5 max-md:size-10 max-md:scale-100 max-md:opacity-100 squircle:rounded-full"
-					aria-label={`${brand.characterDetails.viewAndDownload}: ${character.name}`}
-					title={`${brand.characterDetails.viewAndDownload}: ${character.name}`}
-				>
-					<Maximize2Icon className="size-3.5 max-md:size-4" aria-hidden="true" />
-				</button>
+				<Tooltip>
+					<TooltipTrigger asChild>
+						<button
+							type="button"
+							tabIndex={visibility === "focusable" ? 0 : -1}
+							onClick={() => onSelectCharacter(character)}
+							className="absolute top-2.5 right-2.5 z-10 flex size-8 scale-80 items-center justify-center rounded-lg text-muted-foreground opacity-0 transition-all duration-200 ease-[cubic-bezier(0.34,1.56,0.64,1)] corner-squircle group-hover/tile:scale-100 group-hover/tile:opacity-100 hover:scale-110 hover:bg-muted hover:text-foreground focus-visible:scale-100 focus-visible:opacity-100 focus-visible:outline-2 focus-visible:outline-ring active:scale-95 motion-reduce:scale-100 motion-reduce:transition-opacity max-md:top-1.5 max-md:right-1.5 max-md:size-10 max-md:scale-100 max-md:opacity-100 squircle:rounded-full"
+							aria-label={`${brand.characterDetails.viewAndDownload}: ${character.name}`}
+						>
+							<Maximize2Icon className="size-3.5 max-md:size-4" aria-hidden="true" />
+						</button>
+					</TooltipTrigger>
+					<TooltipContent side="top">{brand.characterDetails.viewAndDownload}</TooltipContent>
+				</Tooltip>
 			)}
 			<div
 				className={cn(

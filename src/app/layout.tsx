@@ -1,4 +1,5 @@
 import { ThemeProvider } from "@/components/theme/theme-provider";
+import { TooltipProvider } from "@/components/ui/tooltip";
 import { R2_ASSETS_ORIGIN } from "@/lib/assets";
 import { brand } from "@/lib/brand";
 import { publicSiteUrl } from "@/lib/site";
@@ -59,7 +60,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
 					enableSystem
 					disableTransitionOnChange
 				>
-					<NuqsAdapter>{children}</NuqsAdapter>
+					<TooltipProvider>
+						<NuqsAdapter>{children}</NuqsAdapter>
+					</TooltipProvider>
 				</ThemeProvider>
 				<Analytics />
 			</body>

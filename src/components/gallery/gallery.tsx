@@ -391,6 +391,16 @@ export function Gallery({ catalog }: { catalog: readonly CatalogCharacter[] }) {
 						onCatalogOpenChange={handleCatalogOpenChange}
 						onSelectCharacter={handleSelectFromCatalog}
 						onJumpToCharacter={handleJumpToCharacter}
+						boopdexSlot={
+							<BoopdexPanel
+								characters={characters}
+								seriesOptions={seriesOptions}
+								boopedIds={boopedIds}
+								totalBoops={totalBoops}
+								onSelectSeries={handleSeriesChange}
+								onReset={resetBoopdex}
+							/>
+						}
 						logoRef={headerLogoRef}
 					/>
 				}
@@ -412,16 +422,6 @@ export function Gallery({ catalog }: { catalog: readonly CatalogCharacter[] }) {
 						onBoopWave={handleBoopWave}
 						onCollapse={handleCollapseDock}
 						collapseRef={dockCollapseRef}
-						trailingSlot={
-							<BoopdexPanel
-								characters={characters}
-								seriesOptions={seriesOptions}
-								boopedIds={boopedIds}
-								totalBoops={totalBoops}
-								onSelectSeries={handleSeriesChange}
-								onReset={resetBoopdex}
-							/>
-						}
 					/>
 				}
 				onPointerDownCapture={resumeSound}

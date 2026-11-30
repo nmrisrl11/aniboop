@@ -1,5 +1,6 @@
 "use client";
 
+import { BoopSurpriseIcon, BoopWaveIcon } from "@/components/icons";
 import { Button } from "@/components/ui/button";
 import {
 	Drawer,
@@ -9,19 +10,12 @@ import {
 	DrawerTitle,
 } from "@/components/ui/drawer";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { useMediaQuery } from "@/hooks/use-media-query";
 import { brand } from "@/lib/brand";
 import type { SeriesOption } from "@/lib/series";
 import { cn } from "@/lib/utils";
-import {
-	CheckIcon,
-	DicesIcon,
-	HeartIcon,
-	ListFilterIcon,
-	PanelBottomCloseIcon,
-	SparklesIcon,
-	XIcon,
-} from "lucide-react";
+import { CheckIcon, HeartIcon, ListFilterIcon, PanelBottomCloseIcon, XIcon } from "lucide-react";
 import { type KeyboardEvent, type ReactNode, type Ref, useRef, useState } from "react";
 
 const copy = brand.galleryControls;
@@ -188,9 +182,9 @@ export function GalleryDock({
 			aria-expanded={open}
 			onClick={!isDesktop ? () => setOpen(true) : undefined}
 			className={cn(
-				"flex h-8 max-w-[min(14.5rem,calc(100vw-18.5rem))] min-w-0 items-center gap-1 rounded-lg px-2 text-xs font-medium transition-[transform,color,background-color] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] outline-none select-none corner-squircle hover:bg-muted hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50 active:scale-[0.97] motion-reduce:transition-none motion-reduce:active:scale-100 sm:gap-1.5 sm:px-2.5 squircle:rounded-xl",
+				"flex h-9 max-w-[min(14.5rem,calc(100vw-15rem))] min-w-0 items-center gap-1.5 rounded-lg px-2.5 text-xs font-medium transition-[transform,color,background-color] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] outline-none select-none corner-squircle focus-visible:ring-3 focus-visible:ring-ring/50 active:scale-[0.97] motion-reduce:transition-none motion-reduce:active:scale-100 sm:h-8 pointer-fine:hover:bg-muted pointer-fine:hover:text-foreground squircle:rounded-xl",
 				isFiltered || open
-					? "bg-primary/12 text-foreground hover:bg-primary/18 dark:bg-primary/18 dark:hover:bg-primary/24"
+					? "bg-primary/12 text-foreground dark:bg-primary/18 pointer-fine:hover:bg-primary/18 dark:pointer-fine:hover:bg-primary/24"
 					: "text-muted-foreground",
 			)}
 		>
@@ -199,14 +193,16 @@ export function GalleryDock({
 				className={cn("size-3.5 shrink-0", isFiltered && "text-primary")}
 			/>
 			<span className="min-w-0 truncate">{triggerName}</span>
-			<span className="hidden shrink-0 font-mono text-[11px] font-normal text-muted-foreground tabular-nums sm:inline">
-				{triggerCount}
-			</span>
+			{isFiltered && (
+				<span className="hidden shrink-0 font-mono text-[11px] font-normal text-muted-foreground tabular-nums sm:inline">
+					{triggerCount}
+				</span>
+			)}
 		</button>
 	);
 
 	return (
-		<div className="flex max-w-full items-center gap-0.5 sm:gap-1">
+		<div className="flex max-w-full items-center gap-1">
 			<Popover
 				open={isDesktop && open}
 				onOpenChange={(nextOpen) => {
@@ -234,87 +230,111 @@ export function GalleryDock({
 				</PopoverContent>
 			</Popover>
 			{isFiltered && (
-				<Button
-					type="button"
-					variant="ghost"
-					size="icon"
-					onClick={() => onSeriesChange(null)}
-					aria-label={copy.clearSeriesFilter}
-					title={copy.clearSeriesFilter}
-					className="size-8 rounded-lg text-muted-foreground transition-[transform,color,background-color] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] hover:text-foreground active:scale-[0.95] motion-reduce:transition-none motion-reduce:active:scale-100 squircle:rounded-xl"
-				>
-					<XIcon className="size-3.5" aria-hidden="true" />
-				</Button>
+				<Tooltip>
+					<TooltipTrigger asChild>
+						<Button
+							type="button"
+							variant="ghost"
+							size="icon"
+							onClick={() => onSeriesChange(null)}
+							aria-label={copy.clearSeriesFilter}
+							className="size-9 rounded-lg text-muted-foreground transition-[transform,color,background-color] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] active:scale-[0.95] motion-reduce:transition-none motion-reduce:active:scale-100 sm:size-8 pointer-fine:hover:text-foreground squircle:rounded-xl"
+						>
+							<XIcon className="size-3.5" aria-hidden="true" />
+						</Button>
+					</TooltipTrigger>
+					<TooltipContent side="top">{copy.clearSeriesFilter}</TooltipContent>
+				</Tooltip>
 			)}
-			<Button
-				type="button"
-				variant="ghost"
-				aria-pressed={favoritesOnly}
-				disabled={!hasFavorites && !favoritesOnly}
-				onClick={onFavoritesToggle}
-				title={hasFavorites ? copy.favorites : copy.noFavoritesHint}
-				className={cn(
-					"h-8 gap-1 rounded-lg px-2 text-xs font-medium transition-[transform,color,background-color] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] active:scale-[0.97] motion-reduce:transition-none motion-reduce:active:scale-100 sm:gap-1.5 sm:px-2.5 squircle:rounded-xl",
-					favoritesOnly
-						? "bg-primary/12 text-foreground hover:bg-primary/18 dark:bg-primary/18 dark:hover:bg-primary/24"
-						: "text-muted-foreground hover:text-foreground",
-				)}
-			>
-				<HeartIcon
-					className={cn("size-3.5 shrink-0", favoritesOnly && "fill-current")}
-					aria-hidden="true"
-				/>
-				<span className="hidden sm:inline">{copy.favorites}</span>
-				{hasFavorites && (
-					<span className="font-mono text-[11px] font-normal text-muted-foreground tabular-nums">
-						{favoriteCount}
+			<Tooltip>
+				<TooltipTrigger asChild>
+					<span className="inline-flex">
+						<Button
+							type="button"
+							variant="ghost"
+							aria-pressed={favoritesOnly}
+							disabled={!hasFavorites && !favoritesOnly}
+							onClick={onFavoritesToggle}
+							className={cn(
+								"h-9 gap-1.5 rounded-lg px-2.5 text-xs font-medium transition-[transform,color,background-color] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] active:scale-[0.97] motion-reduce:transition-none motion-reduce:active:scale-100 sm:h-8 squircle:rounded-xl",
+								favoritesOnly
+									? "bg-primary/12 text-foreground dark:bg-primary/18 pointer-fine:hover:bg-primary/18 dark:pointer-fine:hover:bg-primary/24"
+									: "text-muted-foreground pointer-fine:hover:text-foreground",
+							)}
+						>
+							<HeartIcon
+								className={cn("size-3.5 shrink-0", favoritesOnly && "fill-current")}
+								aria-hidden="true"
+							/>
+							<span className="hidden sm:inline">{copy.favorites}</span>
+							{hasFavorites && (
+								<span className="font-mono text-[11px] font-normal text-muted-foreground tabular-nums">
+									{favoriteCount}
+								</span>
+							)}
+						</Button>
 					</span>
-				)}
-			</Button>
+				</TooltipTrigger>
+				<TooltipContent side="top">
+					{hasFavorites ? copy.favorites : copy.noFavoritesHint}
+				</TooltipContent>
+			</Tooltip>
 			<div aria-hidden="true" className="mx-0.5 h-3.5 w-px shrink-0 bg-border" />
 			{trailingSlot}
-			<Button
-				type="button"
-				variant="ghost"
-				onClick={onSurpriseMe}
-				aria-label={copy.surpriseMe}
-				title={copy.surpriseMe}
-				className="h-8 gap-1.5 rounded-lg px-2 text-xs font-medium text-muted-foreground transition-[transform,color,background-color] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] hover:text-foreground active:scale-[0.97] motion-reduce:transition-none motion-reduce:active:scale-100 md:px-2.5 squircle:rounded-xl"
-			>
-				<DicesIcon className="size-3.5 shrink-0" aria-hidden="true" />
-				<span className="hidden md:inline">{copy.surpriseMe}</span>
-			</Button>
+			<Tooltip>
+				<TooltipTrigger asChild>
+					<Button
+						type="button"
+						variant="ghost"
+						size="icon"
+						onClick={onSurpriseMe}
+						aria-label={copy.surpriseMe}
+						className="size-9 rounded-lg text-muted-foreground transition-[transform,color,background-color] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] active:scale-[0.95] motion-reduce:transition-none motion-reduce:active:scale-100 sm:size-8 pointer-fine:hover:text-foreground squircle:rounded-xl"
+					>
+						<BoopSurpriseIcon className="size-3.5 shrink-0" aria-hidden="true" />
+					</Button>
+				</TooltipTrigger>
+				<TooltipContent side="top">{copy.surpriseMe}</TooltipContent>
+			</Tooltip>
 			{onBoopWave && (
-				<Button
-					type="button"
-					variant="ghost"
-					size="icon"
-					onClick={(event) => {
-						const rect = event.currentTarget.getBoundingClientRect();
-						onBoopWave({ x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 });
-					}}
-					aria-label={copy.boopWave}
-					title={copy.boopWaveShortcut}
-					className="size-8 rounded-lg text-muted-foreground transition-[transform,color,background-color] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] hover:text-foreground active:scale-[0.95] motion-reduce:transition-none motion-reduce:active:scale-100 squircle:rounded-xl"
-				>
-					<SparklesIcon className="size-3.5" aria-hidden="true" />
-				</Button>
+				<Tooltip>
+					<TooltipTrigger asChild>
+						<Button
+							type="button"
+							variant="ghost"
+							size="icon"
+							onClick={(event) => {
+								const rect = event.currentTarget.getBoundingClientRect();
+								onBoopWave({ x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 });
+							}}
+							aria-label={copy.boopWave}
+							className="size-9 rounded-lg text-muted-foreground transition-[transform,color,background-color] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] active:scale-[0.95] motion-reduce:transition-none motion-reduce:active:scale-100 sm:size-8 pointer-fine:hover:text-foreground squircle:rounded-xl"
+						>
+							<BoopWaveIcon className="size-3.5 shrink-0" aria-hidden="true" />
+						</Button>
+					</TooltipTrigger>
+					<TooltipContent side="top">{copy.boopWaveShortcut}</TooltipContent>
+				</Tooltip>
 			)}
 			{onCollapse && (
 				<>
 					<div aria-hidden="true" className="mx-0.5 h-3.5 w-px shrink-0 bg-border" />
-					<Button
-						ref={collapseRef}
-						type="button"
-						variant="ghost"
-						size="icon"
-						onClick={onCollapse}
-						aria-label={copy.hideDock}
-						title={copy.hideDock}
-						className="size-8 rounded-lg text-muted-foreground transition-[transform,color,background-color] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] hover:text-foreground active:scale-[0.95] motion-reduce:transition-none motion-reduce:active:scale-100 squircle:rounded-xl"
-					>
-						<PanelBottomCloseIcon className="size-3.5" aria-hidden="true" />
-					</Button>
+					<Tooltip>
+						<TooltipTrigger asChild>
+							<Button
+								ref={collapseRef}
+								type="button"
+								variant="ghost"
+								size="icon"
+								onClick={onCollapse}
+								aria-label={copy.hideDock}
+								className="size-9 rounded-lg text-muted-foreground transition-[transform,color,background-color] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] active:scale-[0.95] motion-reduce:transition-none motion-reduce:active:scale-100 sm:size-8 pointer-fine:hover:text-foreground squircle:rounded-xl"
+							>
+								<PanelBottomCloseIcon className="size-3.5" aria-hidden="true" />
+							</Button>
+						</TooltipTrigger>
+						<TooltipContent side="top">{copy.hideDock}</TooltipContent>
+					</Tooltip>
 				</>
 			)}
 			{!isDesktop && (

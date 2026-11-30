@@ -9,6 +9,7 @@ import {
 	DropdownMenuRadioItem,
 	DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { brand } from "@/lib/brand";
 import { ChevronDownIcon, MonitorIcon, MoonIcon, SunIcon } from "lucide-react";
 import { useTheme } from "next-themes";
@@ -30,32 +31,39 @@ export function ThemeSwitcher({
 	const appearance = hydrated && (theme === "light" || theme === "dark") ? theme : "system";
 	const ThemeIcon = icons[appearance];
 
+	const trigger = (
+		<Button
+			variant="ghost"
+			size={showSetting ? "default" : "icon"}
+			className={triggerClassName}
+			aria-label={`${copy.appearance}, ${copy.themes[appearance]}`}
+		>
+			<ThemeIcon
+				className={showSetting ? "size-4 shrink-0 text-muted-foreground" : "size-3.5 shrink-0"}
+				aria-hidden="true"
+			/>
+			{showSetting && (
+				<>
+					<span className="flex-1 text-left">{copy.appearance}</span>
+					<span className="text-xs text-muted-foreground">{copy.themes[appearance]}</span>
+					<ChevronDownIcon aria-hidden="true" className="size-3.5 shrink-0 text-muted-foreground" />
+				</>
+			)}
+		</Button>
+	);
+
 	return (
 		<DropdownMenu modal={false}>
-			<DropdownMenuTrigger asChild>
-				<Button
-					variant="ghost"
-					size={showSetting ? "default" : "icon"}
-					className={triggerClassName}
-					title={copy.appearance}
-					aria-label={`${copy.appearance}, ${copy.themes[appearance]}`}
-				>
-					<ThemeIcon
-						className={showSetting ? "size-4 shrink-0 text-muted-foreground" : "size-3.5 shrink-0"}
-						aria-hidden="true"
-					/>
-					{showSetting && (
-						<>
-							<span className="flex-1 text-left">{copy.appearance}</span>
-							<span className="text-xs text-muted-foreground">{copy.themes[appearance]}</span>
-							<ChevronDownIcon
-								aria-hidden="true"
-								className="size-3.5 shrink-0 text-muted-foreground"
-							/>
-						</>
-					)}
-				</Button>
-			</DropdownMenuTrigger>
+			{showSetting ? (
+				<DropdownMenuTrigger asChild>{trigger}</DropdownMenuTrigger>
+			) : (
+				<Tooltip>
+					<TooltipTrigger asChild>
+						<DropdownMenuTrigger asChild>{trigger}</DropdownMenuTrigger>
+					</TooltipTrigger>
+					<TooltipContent side="bottom">{copy.appearance}</TooltipContent>
+				</Tooltip>
+			)}
 
 			<DropdownMenuContent
 				align="end"

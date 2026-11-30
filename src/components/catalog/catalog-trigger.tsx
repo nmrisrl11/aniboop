@@ -34,7 +34,6 @@ export function CatalogTrigger({
 			)}
 			aria-label={`${copy.catalog}, ${copy.characterCount(characterCount)}`}
 			aria-keyshortcuts="Control+K Meta+K"
-			title={copy.catalog}
 			{...props}
 		>
 			<span className="flex min-w-0 items-center gap-1.5 lg:gap-2">

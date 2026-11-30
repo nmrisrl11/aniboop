@@ -1,6 +1,8 @@
 "use client";
 
+import type { AniBoopIcon } from "@/components/icons";
 import { Button } from "@/components/ui/button";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { brand } from "@/lib/brand";
 import { cn } from "@/lib/utils";
 import {
@@ -23,7 +25,7 @@ export type UploadedSheet = {
 type SheetDropzoneProps = {
 	label: string;
 	hint: string;
-	icon: LucideIcon;
+	icon: LucideIcon | AniBoopIcon;
 	sheet: UploadedSheet | null;
 	error: string | null;
 	onFilesSelected: (files: FileList | File[]) => void;
@@ -138,9 +140,12 @@ export function SheetDropzone({
 								{sheet.width}×{sheet.height}
 							</span>
 						</div>
-						<p className="mt-0.5 truncate text-xs text-muted-foreground" title={sheet.name}>
-							{sheet.name}
-						</p>
+						<Tooltip>
+							<TooltipTrigger asChild>
+								<p className="mt-0.5 truncate text-xs text-muted-foreground">{sheet.name}</p>
+							</TooltipTrigger>
+							<TooltipContent side="top">{sheet.name}</TooltipContent>
+						</Tooltip>
 						<div className="mt-1.5 flex items-center gap-1.5">
 							<Button
 								type="button"
@@ -155,17 +160,21 @@ export function SheetDropzone({
 						</div>
 					</div>
 
-					<Button
-						type="button"
-						variant="ghost"
-						size="icon-sm"
-						onClick={onRemove}
-						aria-label={`${copy.removeSheet} ${label}`}
-						title={copy.removeSheet}
-						className="self-start text-muted-foreground transition-[transform,color,background-color] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] hover:text-foreground active:scale-[0.95] motion-reduce:transition-none motion-reduce:active:scale-100"
-					>
-						<XIcon className="size-4" aria-hidden="true" />
-					</Button>
+					<Tooltip>
+						<TooltipTrigger asChild>
+							<Button
+								type="button"
+								variant="ghost"
+								size="icon-sm"
+								onClick={onRemove}
+								aria-label={`${copy.removeSheet} ${label}`}
+								className="self-start text-muted-foreground transition-[transform,color,background-color] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] hover:text-foreground active:scale-[0.95] motion-reduce:transition-none motion-reduce:active:scale-100"
+							>
+								<XIcon className="size-4" aria-hidden="true" />
+							</Button>
+						</TooltipTrigger>
+						<TooltipContent side="top">{copy.removeSheet}</TooltipContent>
+					</Tooltip>
 				</div>
 			) : (
 				<label

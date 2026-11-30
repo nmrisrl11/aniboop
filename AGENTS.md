@@ -31,10 +31,12 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 
 ## Icon usage
 
-- Always import icons directly from `lucide-react` with their canonical `*Icon` suffix (e.g. `HomeIcon`, `SearchIcon`, `XIcon`, `CheckIcon`, `ChevronRightIcon`).
-- Never import icons using their base un-suffixed name (e.g. `import { Home }`), and never use rename aliases (e.g. `import { Home as HomeIcon }` or `import { Check as CheckIcon }`). Import the canonical `HomeIcon` or `CheckIcon` directly from `lucide-react`.
-- When typing Lucide icon components or props, import `type LucideIcon` from `lucide-react`.
-- When adding or generating components from shadcn/ui or external sources, audit generated icon imports and update them to use direct suffixed `*Icon` exports before committing.
+- Use custom branded AniBoop icons from [`@/components/icons`](src/components/icons) for AniBoop-specific product concepts (`BoopdexIcon`, `BoopWaveIcon`, `BoopReactionsIcon`, `BoopDirectionsIcon`, `BoopBuildupIcon`, `BoopSupportIcon`, `BoopPlaygroundIcon`, `BoopSurpriseIcon`, `BoopOrderCycleIcon`, `BoopOrderRandomIcon`, `BoopRequestIcon`). Keep universal navigation, form, and system icons on `lucide-react`.
+- Author new custom icons as pure Server/Client-safe React components wrapping `IconBase` in [`src/components/icons/icon-base.tsx`](src/components/icons/icon-base.tsx): `24 × 24` viewBox, `fill="none"`, `stroke="currentColor"`, `strokeWidth={2}`, round caps and joins, Lucide-compatible props (`AniBoopIconProps`), canonical `*Icon` naming, and re-exported from [`src/components/icons/index.ts`](src/components/icons/index.ts). Never ship raw `<img src="...svg">` for UI icons.
+- Always import Lucide icons directly from `lucide-react` with their canonical `*Icon` suffix (e.g. `HomeIcon`, `SearchIcon`, `XIcon`, `CheckIcon`, `ChevronRightIcon`). Never import base un-suffixed names or use rename aliases (`import { Home as HomeIcon }`).
+- When typing icon components or props, import `type LucideIcon` from `lucide-react` and/or `type AniBoopIcon` from `@/components/icons` (`LucideIcon | AniBoopIcon` when accepting both).
+- When adding or generating components from shadcn/ui or external sources, audit generated icon imports to use direct suffixed `*Icon` exports before committing.
+- Use `Tooltip` from [`@/components/ui/tooltip`](src/components/ui/tooltip) (backed by the singleton `TooltipProvider` in [`src/app/layout.tsx`](src/app/layout.tsx)) for hover hints on interactive icon buttons instead of native `title` attributes; keep `title` on SEO-audited `<a>`/`<Link>` and `<img>` elements.
 
 ## Corner shapes
 

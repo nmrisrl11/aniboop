@@ -1,5 +1,6 @@
 "use client";
 
+import { BoopBuildupIcon, BoopOrderCycleIcon, BoopOrderRandomIcon } from "@/components/icons";
 import type { BoopOrder } from "@/components/mascot/mascot";
 import { Button } from "@/components/ui/button";
 import {
@@ -11,10 +12,14 @@ import {
 	DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { brand } from "@/lib/brand";
-import { ChevronDownIcon, FlameIcon, RepeatIcon, ShuffleIcon } from "lucide-react";
+import { ChevronDownIcon } from "lucide-react";
 
 const copy = brand.galleryControls;
-const icons = { cycle: RepeatIcon, random: ShuffleIcon, escalate: FlameIcon };
+const icons = {
+	cycle: BoopOrderCycleIcon,
+	random: BoopOrderRandomIcon,
+	escalate: BoopBuildupIcon,
+};
 const orders: readonly BoopOrder[] = ["cycle", "random", "escalate"];
 
 export function BoopOrderSelect({

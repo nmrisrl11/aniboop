@@ -1,5 +1,6 @@
 "use client";
 
+import { BoopdexIcon } from "@/components/icons";
 import { Button } from "@/components/ui/button";
 import {
 	Drawer,
@@ -9,13 +10,14 @@ import {
 	DrawerTitle,
 } from "@/components/ui/drawer";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import type { GalleryCharacter } from "@/data/characters";
 import { getBoopdexRank } from "@/hooks/use-boopdex";
 import { useMediaQuery } from "@/hooks/use-media-query";
 import { brand } from "@/lib/brand";
 import type { SeriesOption } from "@/lib/series";
 import { cn } from "@/lib/utils";
-import { CheckIcon, RotateCcwIcon, SparklesIcon } from "lucide-react";
+import { CheckIcon, RotateCcwIcon } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 
 const copy = brand.boopdex;
@@ -280,14 +282,13 @@ export function BoopdexPanel({
 			aria-label={copy.triggerLabel(boopedCount, totalCount)}
 			aria-haspopup="dialog"
 			aria-expanded={open}
-			title={copy.triggerLabel(boopedCount, totalCount)}
 			onClick={!isDesktop ? () => setOpen(true) : undefined}
 			className={cn(
-				"flex h-8 shrink-0 items-center gap-1 rounded-lg px-2 text-xs font-medium transition-[transform,color,background-color] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] outline-none select-none corner-squircle hover:bg-muted hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50 active:scale-[0.97] motion-reduce:transition-none motion-reduce:active:scale-100 sm:gap-1.5 sm:px-2.5 squircle:rounded-xl",
+				"flex h-9 shrink-0 items-center gap-1 rounded-lg px-2 text-xs font-medium transition-[transform,color,background-color] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] outline-none select-none corner-squircle focus-visible:ring-3 focus-visible:ring-ring/50 active:scale-[0.97] motion-reduce:transition-none motion-reduce:active:scale-100 sm:gap-1.5 sm:px-2.5 md:h-8 pointer-fine:hover:bg-muted pointer-fine:hover:text-foreground squircle:rounded-xl",
 				open ? "bg-primary/12 text-foreground dark:bg-primary/18" : "text-muted-foreground",
 			)}
 		>
-			<SparklesIcon aria-hidden="true" className="size-3.5 shrink-0" />
+			<BoopdexIcon aria-hidden="true" className="size-3.5 shrink-0" />
 			<span className="font-mono text-[11px] font-normal tabular-nums">
 				{boopedCount}/{totalCount}
 			</span>
@@ -304,11 +305,22 @@ export function BoopdexPanel({
 					}
 				}}
 			>
-				{isDesktop ? <PopoverTrigger asChild>{triggerButton}</PopoverTrigger> : triggerButton}
+				{isDesktop ? (
+					<Tooltip>
+						<TooltipTrigger asChild>
+							<PopoverTrigger asChild>{triggerButton}</PopoverTrigger>
+						</TooltipTrigger>
+						<TooltipContent side="bottom">
+							{copy.triggerLabel(boopedCount, totalCount)}
+						</TooltipContent>
+					</Tooltip>
+				) : (
+					triggerButton
+				)}
 				<PopoverContent
-					side="top"
+					side="bottom"
 					align="end"
-					sideOffset={12}
+					sideOffset={8}
 					collisionPadding={12}
 					className="w-80 gap-0 overflow-hidden border border-foreground/12 p-0 shadow-xl ring-1 shadow-black/15 ring-black/5 duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] dark:border-white/14 dark:shadow-black/60 dark:ring-white/6 data-open:zoom-in-95 data-closed:zoom-out-95"
 				>

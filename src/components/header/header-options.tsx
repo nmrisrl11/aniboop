@@ -10,6 +10,7 @@ import { ResourceLinks } from "@/components/resources/resources-menu";
 import { ThemeSwitcher } from "@/components/theme/theme-switcher";
 import { Button } from "@/components/ui/button";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { brand } from "@/lib/brand";
 import { EllipsisIcon } from "lucide-react";
 import { useEffect, useState } from "react";
@@ -44,17 +45,21 @@ export function HeaderOptions({
 
 	return (
 		<Popover open={open} onOpenChange={setOpen}>
-			<PopoverTrigger asChild>
-				<Button
-					variant="ghost"
-					size="icon"
-					className="size-9 rounded-lg text-muted-foreground transition-[transform,color,background-color] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] hover:text-foreground active:scale-[0.95] motion-reduce:transition-none motion-reduce:active:scale-100 md:hidden squircle:rounded-xl"
-					aria-label={copy.moreOptions}
-					title={copy.moreOptions}
-				>
-					<EllipsisIcon aria-hidden="true" className="size-4" />
-				</Button>
-			</PopoverTrigger>
+			<Tooltip>
+				<TooltipTrigger asChild>
+					<PopoverTrigger asChild>
+						<Button
+							variant="ghost"
+							size="icon"
+							className="size-9 rounded-lg text-muted-foreground transition-[transform,color,background-color] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] hover:text-foreground active:scale-[0.95] motion-reduce:transition-none motion-reduce:active:scale-100 md:hidden squircle:rounded-xl"
+							aria-label={copy.moreOptions}
+						>
+							<EllipsisIcon aria-hidden="true" className="size-4" />
+						</Button>
+					</PopoverTrigger>
+				</TooltipTrigger>
+				<TooltipContent side="bottom">{copy.moreOptions}</TooltipContent>
+			</Tooltip>
 			<PopoverContent
 				align="end"
 				sideOffset={8}

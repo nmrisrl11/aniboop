@@ -1,7 +1,7 @@
+import { BoopPlaygroundIcon } from "@/components/icons";
 import { Button } from "@/components/ui/button";
 import { brand } from "@/lib/brand";
 import { cn } from "@/lib/utils";
-import { FlaskConicalIcon } from "lucide-react";
 import Link from "next/link";
 
 const copy = brand.playground;
@@ -18,7 +18,7 @@ export function PlaygroundLink({ className }: { className?: string }) {
 			)}
 		>
 			<Link href="/playground" title={copy.heading}>
-				<FlaskConicalIcon className="size-3.5 shrink-0" aria-hidden="true" />
+				<BoopPlaygroundIcon className="size-3.5 shrink-0" aria-hidden="true" />
 				<span className="flex-1 text-left">{copy.trigger}</span>
 			</Link>
 		</Button>

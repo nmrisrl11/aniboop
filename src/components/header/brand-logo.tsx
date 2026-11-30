@@ -50,7 +50,7 @@ export function BrandLogo({ logoRef }: { logoRef?: Ref<HTMLSpanElement> }) {
 			<button
 				type="button"
 				onClick={handleBoop}
-				title={brand.name}
+				aria-label={brand.name}
 				className="aniboop-logo-trigger flex items-center rounded-lg corner-squircle focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring squircle:rounded-xl"
 			>
 				<span ref={logoRef} data-header-logo="" className="block h-6.25 w-22.5">

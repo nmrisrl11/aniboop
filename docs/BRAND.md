@@ -20,7 +20,7 @@ The table below lists the approved copy across gallery surfaces. The homepage di
 | Card action          | View & download                                                                                                                                |
 | Detail labels        | Directions, Reactions, Resolution (1080 HD, 504 Web)                                                                                           |
 
-The top bar includes Playground, Component, Support (grouped into **Support AniBoop**: Buy Me a Coffee, Upvote on AppBuildersPH, Request a character; and **Project**: GitHub Repository, View on Stackinfolio, Credits), a centered Catalog command-search trigger on large screens, the current boop order, Appearance, and Reaction sounds. Below the medium breakpoint, Catalog stays in the header and the secondary controls move into More options. Boop order offers In order, Random, and Build up. Appearance offers System, Light, and Dark. Reaction sounds displays On or Off in More options. The catalog title shows the character total and switches to a match count when search or a series filter is active.
+The top bar includes Playground, Component, Support (grouped into **Support AniBoop**: Buy Me a Coffee, Upvote on AppBuildersPH, Request a character; and **Project**: GitHub Repository, View on Stackinfolio, Credits), a centered Catalog command-search trigger on large screens, Boopdex progress, the current boop order, Appearance, and Reaction sounds. Below the medium breakpoint, Catalog and Boopdex stay in the header and the secondary controls move into More options. Boop order offers In order, Random, and Build up. Appearance offers System, Light, and Dark. Reaction sounds displays On or Off in More options. The catalog title shows the character total and switches to a match count when search or a series filter is active.
 
 Use search topics naturally in relevant pages. Start with chibi anime characters, anime mascots, and interactive character galleries. See [SEO and site discovery](SEO.md) for the metadata fields and how to verify them.
 
@@ -56,6 +56,15 @@ The wordmark's violet anchors the palette. A deeper outer shell frames an elevat
 The [full-color AniBoop logo](../public/brand/aniboop-logo.svg) appears in the intro splash screen, the app header, the 404 and error pages, the [README](../README.md) heading, and the social preview. The [purple tap mark](../src/app/icon.svg) appears in the favicon and install icons. Render raster icons directly from the tap-mark SVG at their target sizes. Use an opaque, full-bleed purple background for launcher masks and the Apple touch icon. See [Fonts and metadata](ARCHITECTURE.md#fonts-and-metadata) for the published assets.
 
 The inset canvas (`.aniboop-canvas-surface`) repeats the [flat AniBoop wordmark](../public/aniboop-watermark.svg) in staggered rows while the outer shell stays solid. Each mark is tilted 24 degrees and uses the active theme's violet at low opacity.
+
+### Custom icon set
+
+Signature AniBoop concepts use a custom Lucide-compatible stroke icon set in [`src/components/icons`](../src/components/icons) (`IconBase`: `24 × 24` viewBox, `fill="none"`, `stroke="currentColor"`, `strokeWidth={2}`, round caps and joins) so they inherit theme colors, stay crisp down to `14 px` (`size-3.5`), and echo the concentric AniBoop tap mark:
+
+- **Core identity:** `BoopdexIcon`, `BoopWaveIcon`, `BoopReactionsIcon`, `BoopDirectionsIcon`, `BoopBuildupIcon`, `BoopSupportIcon`
+- **Signature polish:** `BoopPlaygroundIcon`, `BoopSurpriseIcon`, `BoopOrderCycleIcon`, `BoopOrderRandomIcon`, `BoopRequestIcon`
+
+Keep universal navigation, form, and system icons on `lucide-react`.
 
 ## Corner shapes
 

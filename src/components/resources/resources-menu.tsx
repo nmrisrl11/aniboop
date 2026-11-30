@@ -1,6 +1,7 @@
 "use client";
 
 import { Credits } from "@/components/credits/credits";
+import { BoopRequestIcon, BoopSupportIcon } from "@/components/icons";
 import { Button } from "@/components/ui/button";
 import {
 	DropdownMenu,
@@ -19,8 +20,6 @@ import {
 	CoffeeIcon,
 	HeartIcon,
 	LayersIcon,
-	MessageSquarePlusIcon,
-	SparklesIcon,
 } from "lucide-react";
 import { type ComponentProps, useState } from "react";
 
@@ -53,7 +52,7 @@ const icons = {
 	support: CoffeeIcon,
 	upvote: ArrowBigUpIcon,
 	stackinfolio: LayersIcon,
-	requestCharacter: MessageSquarePlusIcon,
+	requestCharacter: BoopRequestIcon,
 };
 
 export function ResourcesMenu({ triggerClassName }: { triggerClassName?: string } = {}) {
@@ -71,7 +70,7 @@ export function ResourcesMenu({ triggerClassName }: { triggerClassName?: string 
 							triggerClassName,
 						)}
 					>
-						<SparklesIcon className="size-3.5 shrink-0" aria-hidden="true" />
+						<BoopSupportIcon className="size-3.5 shrink-0" aria-hidden="true" />
 						<span>{copy.trigger}</span>
 						<ChevronDownIcon
 							aria-hidden="true"

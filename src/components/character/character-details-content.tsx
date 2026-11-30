@@ -1,7 +1,9 @@
 "use client";
 
+import { BoopPlaygroundIcon, BoopSurpriseIcon } from "@/components/icons";
 import { Button } from "@/components/ui/button";
 import { BloomImageLoader } from "@/components/ui/image-loader";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import type { GalleryCharacter } from "@/data/characters";
 import { useCopy } from "@/hooks/use-copy";
 import type { DownloadBatchItem, DownloadOptions } from "@/hooks/use-download";
@@ -13,9 +15,7 @@ import { cn } from "@/lib/utils";
 import {
 	ArrowUpRightIcon,
 	CheckIcon,
-	DicesIcon,
 	DownloadIcon,
-	FlaskConicalIcon,
 	HeartIcon,
 	Link2Icon,
 	LoaderCircleIcon,
@@ -387,7 +387,7 @@ export function CharacterDetailsContent({
 			<div className="flex shrink-0 items-center justify-between gap-2 border-t border-border bg-muted/30 px-4 py-2.5 sm:px-6">
 				<Button asChild variant="ghost" className={cn("group", FOOTER_ACTION_CLASS)}>
 					<Link href={getPlaygroundCharacterPath(id)}>
-						<FlaskConicalIcon className="size-3.5" aria-hidden="true" />
+						<BoopPlaygroundIcon className="size-3.5" aria-hidden="true" />
 						<span>{copy.tryInPlayground}</span>
 						<ArrowUpRightIcon
 							className="size-3.5 opacity-60 transition-[transform,opacity] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] motion-reduce:transition-none pointer-fine:group-hover:translate-x-0.5 pointer-fine:group-hover:-translate-y-0.5 pointer-fine:group-hover:opacity-100 motion-reduce:pointer-fine:group-hover:translate-x-0 motion-reduce:pointer-fine:group-hover:translate-y-0"
@@ -397,68 +397,85 @@ export function CharacterDetailsContent({
 				</Button>
 				<div className="flex items-center gap-1">
 					{onSurpriseMe && (
-						<Button
-							type="button"
-							variant="ghost"
-							size="icon"
-							onClick={onSurpriseMe}
-							aria-label={brand.galleryControls.surpriseMe}
-							title={brand.galleryControls.surpriseMe}
-							className={FOOTER_ACTION_CLASS}
-						>
-							<DicesIcon className="size-3.5" aria-hidden="true" />
-						</Button>
+						<Tooltip>
+							<TooltipTrigger asChild>
+								<Button
+									type="button"
+									variant="ghost"
+									size="icon"
+									onClick={onSurpriseMe}
+									aria-label={brand.galleryControls.surpriseMe}
+									className={FOOTER_ACTION_CLASS}
+								>
+									<BoopSurpriseIcon className="size-3.5" aria-hidden="true" />
+								</Button>
+							</TooltipTrigger>
+							<TooltipContent side="top">{brand.galleryControls.surpriseMe}</TooltipContent>
+						</Tooltip>
 					)}
 					{onToggleFavorite && (
-						<Button
-							type="button"
-							variant="ghost"
-							size="icon"
-							aria-pressed={isFavorite}
-							aria-label={
-								isFavorite
+						<Tooltip>
+							<TooltipTrigger asChild>
+								<Button
+									type="button"
+									variant="ghost"
+									size="icon"
+									aria-pressed={isFavorite}
+									aria-label={
+										isFavorite
+											? brand.galleryControls.removeFromFavorites
+											: brand.galleryControls.addToFavorites
+									}
+									onClick={onToggleFavorite}
+									className={cn(FOOTER_ACTION_CLASS, isFavorite && "text-foreground")}
+								>
+									<HeartIcon
+										className={cn("size-3.5", isFavorite && "fill-rose-500 text-rose-500")}
+										aria-hidden="true"
+									/>
+								</Button>
+							</TooltipTrigger>
+							<TooltipContent side="top">
+								{isFavorite
 									? brand.galleryControls.removeFromFavorites
-									: brand.galleryControls.addToFavorites
-							}
-							title={
-								isFavorite
-									? brand.galleryControls.removeFromFavorites
-									: brand.galleryControls.addToFavorites
-							}
-							onClick={onToggleFavorite}
-							className={cn(FOOTER_ACTION_CLASS, isFavorite && "text-foreground")}
-						>
-							<HeartIcon
-								className={cn("size-3.5", isFavorite && "fill-rose-500 text-rose-500")}
-								aria-hidden="true"
-							/>
-						</Button>
+									: brand.galleryControls.addToFavorites}
+							</TooltipContent>
+						</Tooltip>
 					)}
-					<Button
-						type="button"
-						variant="ghost"
-						size="icon"
-						aria-label={copied ? copy.linkCopied : failed ? copy.copyLinkFailed : copy.copyLink}
-						title={copied ? copy.linkCopied : failed ? copy.copyLinkFailed : copy.copyLink}
-						onClick={handleCopyLink}
-						className={cn(FOOTER_ACTION_CLASS, copied && "text-foreground")}
-					>
-						<span className="relative flex size-3.5 items-center justify-center" aria-hidden="true">
-							<Link2Icon
-								className={cn(
-									COPY_ICON_CLASS,
-									copied ? "scale-90 opacity-0 blur-[2px]" : "scale-100 opacity-100 blur-none",
-								)}
-							/>
-							<CheckIcon
-								className={cn(
-									COPY_ICON_CLASS,
-									"text-primary",
-									copied ? "scale-100 opacity-100 blur-none" : "scale-90 opacity-0 blur-[2px]",
-								)}
-							/>
-						</span>
-					</Button>
+					<Tooltip>
+						<TooltipTrigger asChild>
+							<Button
+								type="button"
+								variant="ghost"
+								size="icon"
+								aria-label={copied ? copy.linkCopied : failed ? copy.copyLinkFailed : copy.copyLink}
+								onClick={handleCopyLink}
+								className={cn(FOOTER_ACTION_CLASS, copied && "text-foreground")}
+							>
+								<span
+									className="relative flex size-3.5 items-center justify-center"
+									aria-hidden="true"
+								>
+									<Link2Icon
+										className={cn(
+											COPY_ICON_CLASS,
+											copied ? "scale-90 opacity-0 blur-[2px]" : "scale-100 opacity-100 blur-none",
+										)}
+									/>
+									<CheckIcon
+										className={cn(
+											COPY_ICON_CLASS,
+											"text-primary",
+											copied ? "scale-100 opacity-100 blur-none" : "scale-90 opacity-0 blur-[2px]",
+										)}
+									/>
+								</span>
+							</Button>
+						</TooltipTrigger>
+						<TooltipContent side="top">
+							{copied ? copy.linkCopied : failed ? copy.copyLinkFailed : copy.copyLink}
+						</TooltipContent>
+					</Tooltip>
 				</div>
 			</div>
 		</>

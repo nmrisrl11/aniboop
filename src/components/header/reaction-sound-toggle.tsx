@@ -1,4 +1,5 @@
 import { Button } from "@/components/ui/button";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { brand } from "@/lib/brand";
 import { cn } from "@/lib/utils";
 import { Volume2Icon, VolumeXIcon } from "lucide-react";
@@ -17,7 +18,7 @@ export function ReactionSoundToggle({
 	const { reactionSound, soundOn, soundOff } = brand.galleryControls;
 	const Icon = enabled ? Volume2Icon : VolumeXIcon;
 
-	return (
+	const button = (
 		<Button
 			type="button"
 			variant="ghost"
@@ -29,7 +30,6 @@ export function ReactionSoundToggle({
 			)}
 			aria-label={reactionSound}
 			aria-pressed={enabled}
-			title={reactionSound}
 			onClick={onToggle}
 		>
 			<Icon
@@ -45,5 +45,18 @@ export function ReactionSoundToggle({
 				</>
 			)}
 		</Button>
+	);
+
+	if (showLabel) {
+		return button;
+	}
+
+	return (
+		<Tooltip>
+			<TooltipTrigger asChild>{button}</TooltipTrigger>
+			<TooltipContent side="bottom">
+				{reactionSound}: {enabled ? soundOn : soundOff}
+			</TooltipContent>
+		</Tooltip>
 	);
 }

@@ -1,6 +1,7 @@
 "use client";
 
 import { Button } from "@/components/ui/button";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import type { CatalogGroup, CharacterCatalogEntry } from "./types";
 import { brand, getCharacterRequestUrl } from "@/lib/brand";
 import { cn } from "@/lib/utils";
@@ -106,7 +107,6 @@ export const CatalogResults = memo(function CatalogResults({
 												onClick={() => onSelect?.(character)}
 												className="group flex min-w-0 flex-1 items-center justify-between gap-2.5 rounded-xl p-2 text-left transition-transform duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] corner-squircle focus-visible:outline-2 focus-visible:outline-ring active:scale-[0.98] motion-reduce:transition-none motion-reduce:active:scale-100 squircle:rounded-3xl"
 												aria-label={`${actionLabel}: ${name}`}
-												title={`${actionLabel}: ${name}`}
 											>
 												<div className="flex min-w-0 items-center gap-2.5">
 													<Image
@@ -130,15 +130,19 @@ export const CatalogResults = memo(function CatalogResults({
 												)}
 											</button>
 											{onJumpToCharacter && (
-												<button
-													type="button"
-													onClick={() => onJumpToCharacter(character)}
-													aria-label={`${copy.jumpToGrid}: ${name}`}
-													title={copy.jumpToGrid}
-													className="mr-1.5 flex size-8 shrink-0 items-center justify-center rounded-lg text-muted-foreground transition-[transform,color,background-color] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] corner-squircle hover:bg-card hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring active:scale-90 motion-reduce:transition-none motion-reduce:active:scale-100 squircle:rounded-xl"
-												>
-													<LocateFixedIcon className="size-3.5" aria-hidden="true" />
-												</button>
+												<Tooltip>
+													<TooltipTrigger asChild>
+														<button
+															type="button"
+															onClick={() => onJumpToCharacter(character)}
+															aria-label={`${copy.jumpToGrid}: ${name}`}
+															className="mr-1.5 flex size-8 shrink-0 items-center justify-center rounded-lg text-muted-foreground transition-[transform,color,background-color] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] corner-squircle hover:bg-card hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring active:scale-90 motion-reduce:transition-none motion-reduce:active:scale-100 squircle:rounded-xl"
+														>
+															<LocateFixedIcon className="size-3.5" aria-hidden="true" />
+														</button>
+													</TooltipTrigger>
+													<TooltipContent side="top">{copy.jumpToGrid}</TooltipContent>
+												</Tooltip>
 											)}
 										</li>
 									);

@@ -1,3 +1,4 @@
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
 import { ChevronUpIcon } from "lucide-react";
 import type { ComponentPropsWithoutRef, ReactNode, Ref } from "react";
@@ -117,7 +118,7 @@ export function AppShell({
 					{children}
 				</main>
 				{bottomNotch && (
-					<div className="pointer-events-none absolute inset-x-0 bottom-0 z-10 overflow-hidden px-8 pt-2 sm:px-12">
+					<div className="pointer-events-none absolute inset-x-0 bottom-0 z-10 overflow-hidden px-4 pt-2 sm:px-12">
 						<div
 							inert={bottomNotchCollapsed || undefined}
 							className={cn(
@@ -148,28 +149,32 @@ export function AppShell({
 										: "translate-y-full scale-[0.98] opacity-0 delay-0 duration-150",
 								)}
 							>
-								<button
-									ref={bottomNotchExpandRef}
-									type="button"
-									onClick={onBottomNotchExpand}
-									aria-label={bottomNotchExpandLabel}
-									aria-expanded={!bottomNotchCollapsed}
-									title={bottomNotchExpandLabel}
-									className={cn(
-										"group relative flex h-6 items-center justify-center gap-1.5 rounded-t-xl border-x border-t border-border/80 bg-shell px-3.5 text-muted-foreground transition-[transform,color] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] outline-none select-none corner-squircle hover:text-foreground focus-visible:text-foreground focus-visible:ring-2 focus-visible:ring-ring/60 active:scale-[0.96] motion-reduce:transition-colors motion-reduce:active:scale-100 dark:border-border squircle:rounded-t-2xl",
-										bottomNotchCollapsed ? "pointer-events-auto" : "pointer-events-none",
-									)}
-								>
-									<NotchFillet side="left" compact />
-									{bottomNotchHasActiveFilter && (
-										<span aria-hidden="true" className="size-1.5 rounded-full bg-primary" />
-									)}
-									<ChevronUpIcon
-										className="size-3.5 transition-transform duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] motion-reduce:transition-none [@media(hover:hover)_and_(pointer:fine)]:group-hover:-translate-y-0.5 motion-reduce:[@media(hover:hover)_and_(pointer:fine)]:group-hover:translate-y-0"
-										aria-hidden="true"
-									/>
-									<NotchFillet side="right" compact />
-								</button>
+								<Tooltip>
+									<TooltipTrigger asChild>
+										<button
+											ref={bottomNotchExpandRef}
+											type="button"
+											onClick={onBottomNotchExpand}
+											aria-label={bottomNotchExpandLabel}
+											aria-expanded={!bottomNotchCollapsed}
+											className={cn(
+												"group relative flex h-6 items-center justify-center gap-1.5 rounded-t-xl border-x border-t border-border/80 bg-shell px-3.5 text-muted-foreground transition-[transform,color] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] outline-none select-none corner-squircle hover:text-foreground focus-visible:text-foreground focus-visible:ring-2 focus-visible:ring-ring/60 active:scale-[0.96] motion-reduce:transition-colors motion-reduce:active:scale-100 dark:border-border squircle:rounded-t-2xl",
+												bottomNotchCollapsed ? "pointer-events-auto" : "pointer-events-none",
+											)}
+										>
+											<NotchFillet side="left" compact />
+											{bottomNotchHasActiveFilter && (
+												<span aria-hidden="true" className="size-1.5 rounded-full bg-primary" />
+											)}
+											<ChevronUpIcon
+												className="size-3.5 transition-transform duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] motion-reduce:transition-none [@media(hover:hover)_and_(pointer:fine)]:group-hover:-translate-y-0.5 motion-reduce:[@media(hover:hover)_and_(pointer:fine)]:group-hover:translate-y-0"
+												aria-hidden="true"
+											/>
+											<NotchFillet side="right" compact />
+										</button>
+									</TooltipTrigger>
+									<TooltipContent side="top">{bottomNotchExpandLabel}</TooltipContent>
+								</Tooltip>
 							</div>
 						)}
 					</div>

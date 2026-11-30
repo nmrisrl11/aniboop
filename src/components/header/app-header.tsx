@@ -12,7 +12,7 @@ import { PlaygroundLink } from "@/components/playground/playground-link";
 import { ResourcesMenu } from "@/components/resources/resources-menu";
 import { ThemeSwitcher } from "@/components/theme/theme-switcher";
 import type { GalleryCharacter } from "@/data/characters";
-import type { Ref } from "react";
+import type { ReactNode, Ref } from "react";
 
 export function AppHeader({
 	characters,
@@ -26,6 +26,7 @@ export function AppHeader({
 	onCatalogOpenChange,
 	onSelectCharacter,
 	onJumpToCharacter,
+	boopdexSlot,
 	logoRef,
 }: {
 	characters: readonly CharacterCatalogEntry[];
@@ -39,6 +40,7 @@ export function AppHeader({
 	onCatalogOpenChange?: (open: boolean) => void;
 	onSelectCharacter?: (character: GalleryCharacter) => void;
 	onJumpToCharacter?: (character: GalleryCharacter) => void;
+	boopdexSlot?: ReactNode;
 	logoRef?: Ref<HTMLSpanElement>;
 }) {
 	return (
@@ -67,6 +69,7 @@ export function AppHeader({
 				</div>
 
 				<div className="flex shrink-0 items-center gap-1 xl:col-start-3 xl:justify-self-end">
+					{boopdexSlot}
 					<div className="hidden md:block">
 						<BoopOrderSelect value={boopOrder} onValueChange={onBoopOrderChange} />
 					</div>

@@ -218,7 +218,6 @@ const CharacterTile = memo(function CharacterTile({
 								<TooltipTrigger asChild>
 									<button
 										type="button"
-										tabIndex={visibility === "focusable" ? 0 : -1}
 										aria-pressed={isFavorite}
 										onClick={() => onToggleFavorite(character.id)}
 										className={cn(
@@ -246,7 +245,6 @@ const CharacterTile = memo(function CharacterTile({
 							<TooltipTrigger asChild>
 								<button
 									type="button"
-									tabIndex={visibility === "focusable" ? 0 : -1}
 									data-copied={stickerCopied ? "" : undefined}
 									data-failed={stickerCopyFailed ? "" : undefined}
 									aria-busy={copyingSticker || undefined}
@@ -298,7 +296,6 @@ const CharacterTile = memo(function CharacterTile({
 								<TooltipTrigger asChild>
 									<button
 										type="button"
-										tabIndex={visibility === "focusable" ? 0 : -1}
 										onClick={() => onSelectCharacter(character)}
 										className="flex size-7 cursor-pointer items-center justify-center rounded-lg text-muted-foreground transition-[transform,color,background-color] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] corner-squircle focus-visible:outline-2 focus-visible:outline-ring active:scale-95 motion-reduce:transition-none motion-reduce:active:scale-100 max-md:size-8 pointer-fine:hover:bg-muted pointer-fine:hover:text-foreground squircle:rounded-xl"
 										aria-label={`${brand.characterDetails.viewAndDownload}: ${character.name}`}

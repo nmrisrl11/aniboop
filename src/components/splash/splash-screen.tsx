@@ -28,6 +28,30 @@ export function SplashScreen({ targetRef }: { targetRef: RefObject<HTMLElement |
 		let activeGlide: Animation | null = null;
 		const timers = new Set<number>();
 
+		let handleKeyDown: ((event: KeyboardEvent) => void) | null = null;
+		let handleResize: (() => void) | null = null;
+		let handleReducedMotionChange: ((event: MediaQueryListEvent) => void) | null = null;
+
+		const cleanup = () => {
+			skipRef.current = null;
+			activeGlide?.cancel();
+			activeGlide = null;
+			for (const id of timers) window.clearTimeout(id);
+			timers.clear();
+			if (handleKeyDown) {
+				window.removeEventListener("keydown", handleKeyDown);
+				handleKeyDown = null;
+			}
+			if (handleResize) {
+				window.removeEventListener("resize", handleResize);
+				handleResize = null;
+			}
+			if (handleReducedMotionChange) {
+				reducedMotionQuery.removeEventListener("change", handleReducedMotionChange);
+				handleReducedMotionChange = null;
+			}
+		};
+
 		const wait = (ms: number) =>
 			new Promise<void>((resolve) => {
 				const id = window.setTimeout(() => {
@@ -40,9 +64,8 @@ export function SplashScreen({ targetRef }: { targetRef: RefObject<HTMLElement |
 		const finish = () => {
 			if (finished) return;
 			finished = true;
-			skipRef.current = null;
 			delete root.dataset.splash;
-			activeGlide?.cancel();
+			cleanup();
 			if (!disposed) setPhase("done");
 		};
 
@@ -60,7 +83,7 @@ export function SplashScreen({ targetRef }: { targetRef: RefObject<HTMLElement |
 			sessionStorage.setItem(SPLASH_STORAGE_KEY, "1");
 		} catch {}
 
-		const handleKeyDown = (event: KeyboardEvent) => {
+		handleKeyDown = (event: KeyboardEvent) => {
 			if (dockingStarted || finished || disposed) return;
 			if (event.key === "Escape" || event.key === "Enter" || event.key === " ") {
 				event.preventDefault();
@@ -72,7 +95,10 @@ export function SplashScreen({ targetRef }: { targetRef: RefObject<HTMLElement |
 			if (dockingStarted || finished || disposed) return;
 			dockingStarted = true;
 			skipRef.current = null;
-			window.removeEventListener("keydown", handleKeyDown);
+			if (handleKeyDown) {
+				window.removeEventListener("keydown", handleKeyDown);
+				handleKeyDown = null;
+			}
 			setPhase("docking");
 
 			for (const element of [stageRef.current, wobbleRef.current, jumpRef.current]) {
@@ -118,11 +144,11 @@ export function SplashScreen({ targetRef }: { targetRef: RefObject<HTMLElement |
 
 		skipRef.current = () => startDock(SKIP_DOCK_DURATION_MS);
 
-		const handleResize = () => {
+		handleResize = () => {
 			if (dockingStarted) finish();
 		};
 
-		const handleReducedMotionChange = (event: MediaQueryListEvent) => {
+		handleReducedMotionChange = (event: MediaQueryListEvent) => {
 			if (event.matches) finish();
 		};
 
@@ -149,13 +175,7 @@ export function SplashScreen({ targetRef }: { targetRef: RefObject<HTMLElement |
 
 		return () => {
 			disposed = true;
-			skipRef.current = null;
-			activeGlide?.cancel();
-			for (const id of timers) window.clearTimeout(id);
-			timers.clear();
-			window.removeEventListener("keydown", handleKeyDown);
-			window.removeEventListener("resize", handleResize);
-			reducedMotionQuery.removeEventListener("change", handleReducedMotionChange);
+			cleanup();
 		};
 	}, [targetRef]);
 

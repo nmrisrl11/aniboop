@@ -153,10 +153,17 @@ export function Playground({ catalog }: { catalog: readonly CatalogCharacter[] }
 		directions: null,
 		reactions: null,
 	});
+	const mountedRef = useRef(true);
+	const slotRequestIdRef = useRef<{ directions: number; reactions: number }>({
+		directions: 0,
+		reactions: 0,
+	});
 
 	useEffect(() => {
+		mountedRef.current = true;
 		const tracked = urlsRef.current;
 		return () => {
+			mountedRef.current = false;
 			revokeIfBlobUrl(tracked.directions);
 			revokeIfBlobUrl(tracked.reactions);
 		};
@@ -178,6 +185,7 @@ export function Playground({ catalog }: { catalog: readonly CatalogCharacter[] }
 
 	const assignFileToSlot = useCallback(
 		async (slot: SheetSlot, file: File) => {
+			const requestId = ++slotRequestIdRef.current[slot];
 			if (!isSupportedImageFile(file)) {
 				setErrors((prev) => ({ ...prev, [slot]: copy.invalidFileError }));
 				return;
@@ -186,6 +194,10 @@ export function Playground({ catalog }: { catalog: readonly CatalogCharacter[] }
 			setErrors((prev) => ({ ...prev, [slot]: null }));
 			try {
 				const loaded = await loadImageSheet(file);
+				if (!mountedRef.current || slotRequestIdRef.current[slot] !== requestId) {
+					revokeIfBlobUrl(loaded.url);
+					return;
+				}
 				loadedCatalogIdRef.current = null;
 				setSheet(slot, loaded);
 				setMascotLabel("Uploaded mascot preview");
@@ -193,6 +205,7 @@ export function Playground({ catalog }: { catalog: readonly CatalogCharacter[] }
 				setLockedFrame(null);
 				void setCharacterQueryRef.current?.(null, { history: "replace" });
 			} catch {
+				if (!mountedRef.current || slotRequestIdRef.current[slot] !== requestId) return;
 				setErrors((prev) => ({ ...prev, [slot]: copy.loadError }));
 			}
 		},
@@ -243,6 +256,8 @@ export function Playground({ catalog }: { catalog: readonly CatalogCharacter[] }
 	);
 
 	const handleClearAll = useCallback(() => {
+		slotRequestIdRef.current.directions += 1;
+		slotRequestIdRef.current.reactions += 1;
 		loadedCatalogIdRef.current = null;
 		setSheet("directions", null);
 		setSheet("reactions", null);
@@ -256,6 +271,8 @@ export function Playground({ catalog }: { catalog: readonly CatalogCharacter[] }
 
 	const loadCatalogCharacter = useCallback(
 		(character: CharacterCatalogEntry) => {
+			slotRequestIdRef.current.directions += 1;
+			slotRequestIdRef.current.reactions += 1;
 			loadedCatalogIdRef.current = character.id;
 			const directionsAsset = getMascotAssetUrl({
 				id: character.id,
@@ -488,6 +505,7 @@ export function Playground({ catalog }: { catalog: readonly CatalogCharacter[] }
 										error={errors.directions}
 										onFilesSelected={(files) => handleFilesSelected("directions", files)}
 										onRemove={() => {
+											slotRequestIdRef.current.directions += 1;
 											loadedCatalogIdRef.current = null;
 											setSheet("directions", null);
 											setErrors((prev) => ({ ...prev, directions: null }));
@@ -504,6 +522,7 @@ export function Playground({ catalog }: { catalog: readonly CatalogCharacter[] }
 										error={errors.reactions}
 										onFilesSelected={(files) => handleFilesSelected("reactions", files)}
 										onRemove={() => {
+											slotRequestIdRef.current.reactions += 1;
 											loadedCatalogIdRef.current = null;
 											setSheet("reactions", null);
 											setErrors((prev) => ({ ...prev, reactions: null }));

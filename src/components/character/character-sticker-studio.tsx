@@ -167,17 +167,12 @@ export function CharacterStickerStudio({ character }: { character: GalleryCharac
 		if (sharing) return;
 		setSharing(true);
 		const renderInput = { id, v, galleryDirections, reactions };
+		let blob: Blob | null = !rendering && renderedBlob ? renderedBlob : null;
 		try {
-			const blob =
-				!rendering && renderedBlob
-					? renderedBlob
-					: await generateStickerBlob(renderInput, { pose });
+			blob ??= await generateStickerBlob(renderInput, { pose });
 			await shareStickerPng(blob, filename, name);
 		} catch {
-			const blob =
-				!rendering && renderedBlob
-					? renderedBlob
-					: await generateStickerBlob(renderInput, { pose }).catch(() => null);
+			blob ??= await generateStickerBlob(renderInput, { pose }).catch(() => null);
 			if (blob) downloadStickerPng(blob, filename);
 		} finally {
 			if (mountedRef.current) {

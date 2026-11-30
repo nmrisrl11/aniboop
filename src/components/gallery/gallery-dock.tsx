@@ -16,7 +16,7 @@ import { brand } from "@/lib/brand";
 import type { SeriesOption } from "@/lib/series";
 import { cn } from "@/lib/utils";
 import { CheckIcon, HeartIcon, ListFilterIcon, PanelBottomCloseIcon, XIcon } from "lucide-react";
-import { type KeyboardEvent, type ReactNode, type Ref, useRef, useState } from "react";
+import { type KeyboardEvent, type Ref, useRef, useState } from "react";
 
 const copy = brand.galleryControls;
 
@@ -129,7 +129,6 @@ export function GalleryDock({
 	onFavoritesToggle,
 	onSurpriseMe,
 	onBoopWave,
-	trailingSlot,
 	onCollapse,
 	collapseRef,
 }: {
@@ -142,7 +141,6 @@ export function GalleryDock({
 	onFavoritesToggle: () => void;
 	onSurpriseMe: () => void;
 	onBoopWave?: (origin?: { x: number; y: number }) => void;
-	trailingSlot?: ReactNode;
 	onCollapse?: () => void;
 	collapseRef?: Ref<HTMLButtonElement>;
 }) {
@@ -280,7 +278,6 @@ export function GalleryDock({
 				</TooltipContent>
 			</Tooltip>
 			<div aria-hidden="true" className="mx-0.5 h-3.5 w-px shrink-0 bg-border" />
-			{trailingSlot}
 			<Tooltip>
 				<TooltipTrigger asChild>
 					<Button

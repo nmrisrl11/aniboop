@@ -29,8 +29,7 @@
 /temp/
 __pycache__/
 
-# Local-only planning and release notes
-/docs/ROADMAP.local.md
+# Local-only release notes
 /docs/CHANGELOG.local.md
 
 # Local mascot assets (served from Cloudflare R2 in production)

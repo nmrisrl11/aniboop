@@ -167,6 +167,10 @@ class ThiingsGrid extends Component<ThiingsGridProps, State> {
 	}
 
 	public jumpToPosition = (position: Position) => {
+		if (this.frame !== null) {
+			cancelAnimationFrame(this.frame);
+			this.frame = null;
+		}
 		clearTimeout(this.idleTimer);
 		this.coastTime = null;
 		this.velocity = { x: 0, y: 0 };

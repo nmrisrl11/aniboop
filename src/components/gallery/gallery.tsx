@@ -112,6 +112,7 @@ export function Gallery({ catalog }: { catalog: readonly CatalogCharacter[] }) {
 	const headerLogoRef = useRef<HTMLSpanElement>(null);
 	const dockCollapseRef = useRef<HTMLButtonElement>(null);
 	const dockExpandRef = useRef<HTMLButtonElement>(null);
+	const dockFocusFrameRef = useRef<number | null>(null);
 	const gridRef = useRef<CharacterGridHandle>(null);
 	const selectedCharacterIdRef = useRef<string | null>(null);
 	const lastRandomIdRef = useRef<string | null>(null);
@@ -340,14 +341,35 @@ export function Gallery({ catalog }: { catalog: readonly CatalogCharacter[] }) {
 		void setCharacterQueryRef.current?.(null, { history: "replace" });
 	}, []);
 
+	useEffect(() => {
+		return () => {
+			if (dockFocusFrameRef.current !== null) {
+				window.cancelAnimationFrame(dockFocusFrameRef.current);
+				dockFocusFrameRef.current = null;
+			}
+		};
+	}, []);
+
 	const handleCollapseDock = useCallback(() => {
 		setDockCollapsed(true);
-		window.requestAnimationFrame(() => dockExpandRef.current?.focus({ preventScroll: true }));
+		if (dockFocusFrameRef.current !== null) {
+			window.cancelAnimationFrame(dockFocusFrameRef.current);
+		}
+		dockFocusFrameRef.current = window.requestAnimationFrame(() => {
+			dockFocusFrameRef.current = null;
+			dockExpandRef.current?.focus({ preventScroll: true });
+		});
 	}, []);
 
 	const handleExpandDock = useCallback(() => {
 		setDockCollapsed(false);
-		window.requestAnimationFrame(() => dockCollapseRef.current?.focus({ preventScroll: true }));
+		if (dockFocusFrameRef.current !== null) {
+			window.cancelAnimationFrame(dockFocusFrameRef.current);
+		}
+		dockFocusFrameRef.current = window.requestAnimationFrame(() => {
+			dockFocusFrameRef.current = null;
+			dockCollapseRef.current?.focus({ preventScroll: true });
+		});
 	}, []);
 
 	const handleDetailsOpenChange = useCallback((open: boolean) => {

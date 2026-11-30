@@ -44,6 +44,16 @@ function notifySoundChange() {
 	}
 }
 
+function stopVoice(voice: AudioBufferSourceNode) {
+	voice.onended = null;
+	try {
+		voice.stop();
+	} catch {
+		// Ignore if the source node already stopped.
+	}
+	voice.disconnect();
+}
+
 export function useReactionSound() {
 	const soundEnabled = useSyncExternalStore(
 		subscribeSound,
@@ -58,7 +68,7 @@ export function useReactionSound() {
 	useEffect(() => {
 		enabled.current = soundEnabled;
 		if (!soundEnabled) {
-			for (const voice of voices.current) voice.stop();
+			for (const voice of voices.current) stopVoice(voice);
 			voices.current.clear();
 		}
 	}, [soundEnabled]);
@@ -68,7 +78,7 @@ export function useReactionSound() {
 		const activeVoices = voices.current;
 
 		return () => {
-			for (const voice of activeVoices) voice.stop();
+			for (const voice of activeVoices) stopVoice(voice);
 			activeVoices.clear();
 			cachedBuffers.clear();
 			void context.current?.close().catch(() => {});
@@ -91,10 +101,11 @@ export function useReactionSound() {
 		}
 	}, []);
 
-	const toggleSound = () => {
+	const toggleSound = useCallback(() => {
 		const next = !enabled.current;
 		if (!next) {
-			for (const voice of voices.current) voice.stop();
+			enabled.current = false;
+			for (const voice of voices.current) stopVoice(voice);
 			voices.current.clear();
 		} else {
 			try {
@@ -102,6 +113,7 @@ export function useReactionSound() {
 			} catch {
 				return;
 			}
+			enabled.current = true;
 			resumeSound();
 		}
 
@@ -112,7 +124,7 @@ export function useReactionSound() {
 		}
 
 		notifySoundChange();
-	};
+	}, [resumeSound]);
 
 	const playReactionSound = useCallback((reaction: Reaction) => {
 		if (!enabled.current) return;
@@ -135,7 +147,7 @@ export function useReactionSound() {
 		const activeVoices = voices.current;
 		if (activeVoices.size >= MAX_VOICES) {
 			const [oldest] = activeVoices;
-			oldest.stop();
+			stopVoice(oldest);
 			activeVoices.delete(oldest);
 		}
 

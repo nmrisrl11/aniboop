@@ -100,14 +100,6 @@ function evictOldestSheetIfNeeded() {
 	}
 }
 
-export function clearStickerSheetCache() {
-	for (const entry of sheetCache.values()) {
-		entry.evicted = true;
-		disposeEntryIfUnused(entry);
-	}
-	sheetCache.clear();
-}
-
 function loadBitmapFromBlob(blob: Blob): Promise<SheetSource> {
 	if (typeof createImageBitmap === "function") {
 		return createImageBitmap(blob);
@@ -519,29 +511,6 @@ export async function generateStickerBlob(
 		outCanvas.width = 0;
 		outCanvas.height = 0;
 	}
-}
-
-export function canCopyImageToClipboard(): boolean {
-	return (
-		typeof navigator !== "undefined" &&
-		typeof navigator.clipboard?.write === "function" &&
-		typeof ClipboardItem !== "undefined"
-	);
-}
-
-/**
- * Safari-safe clipboard write: pass a Promise<Blob> directly inside ClipboardItem
- * synchronously inside the click handler so iOS Safari and macOS Safari preserve the user gesture.
- */
-export async function copyStickerPngToClipboard(blobPromise: Promise<Blob>): Promise<void> {
-	if (!canCopyImageToClipboard()) {
-		throw new Error("Image clipboard copy is not supported in this browser");
-	}
-	await navigator.clipboard.write([
-		new ClipboardItem({
-			"image/png": blobPromise,
-		}),
-	]);
 }
 
 export function canShareStickerFile(): boolean {

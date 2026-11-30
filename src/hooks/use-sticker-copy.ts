@@ -84,23 +84,23 @@ export function useStickerCopy() {
 				setStatus("copying");
 			}
 
-			const blobPromise: Promise<Blob> = cachedBlob
-				? Promise.resolve(cachedBlob)
-				: import("@/lib/sticker-generator").then((mod) =>
-						mod.generateStickerBlob(character, {
-							pose: pose ?? mod.DEFAULT_STICKER_POSE,
-						}),
-					);
+			const canWriteImage =
+				typeof navigator !== "undefined" &&
+				typeof navigator.clipboard?.write === "function" &&
+				typeof ClipboardItem !== "undefined";
 
 			try {
-				const canWriteImage =
-					typeof navigator !== "undefined" &&
-					typeof navigator.clipboard?.write === "function" &&
-					typeof ClipboardItem !== "undefined";
-
 				if (!canWriteImage) {
 					throw new Error("Clipboard image write unavailable");
 				}
+
+				const blobPromise: Promise<Blob> = cachedBlob
+					? Promise.resolve(cachedBlob)
+					: import("@/lib/sticker-generator").then((mod) =>
+							mod.generateStickerBlob(character, {
+								pose: pose ?? mod.DEFAULT_STICKER_POSE,
+							}),
+						);
 
 				await navigator.clipboard.write([
 					new ClipboardItem({

@@ -45,7 +45,3 @@ export function resolveGalleryCharacters(entries: readonly CatalogCharacter[]): 
 		...getGalleryAssetUrls(character.id, character.v),
 	}));
 }
-
-export function getGalleryCharacters(): GalleryCharacter[] {
-	return resolveGalleryCharacters(catalog);
-}

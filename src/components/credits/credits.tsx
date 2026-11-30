@@ -78,6 +78,3 @@ export function Credits({
 		</>
 	);
 }
-
-// Backward compatibility alias for previous import names
-export { Credits as CreditsModal };

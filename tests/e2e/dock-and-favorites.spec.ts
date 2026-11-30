@@ -117,4 +117,24 @@ test.describe("floating gallery dock, URL state, and favorites", () => {
 		await page.getByRole("button", { name: "Click again to confirm" }).click();
 		await expect(page.getByRole("button", { name: /^Boopdex: 0 of \d+ booped$/ })).toBeVisible();
 	});
+
+	test("triggers a Boop wave across visible mascots without incrementing Boopdex", async ({
+		page,
+	}) => {
+		await page.goto("/");
+
+		// Ensure center mascot is mounted and showing preview/directions before wave
+		const mascot = await getVisibleCenterButton(page, /^Boop /);
+		const spriteLayer = mascot.locator("span > span");
+		await expect(spriteLayer).toHaveCSS("background-image", /previews|directions/);
+
+		// Trigger Boop wave from the dock button
+		await page.getByRole("button", { name: "Boop wave" }).click();
+
+		// Visible mascot reacts with its reactions sheet
+		await expect(spriteLayer).toHaveCSS("background-image", /reactions\.webp/);
+
+		// Wave reactions should not unlock Boopdex progress
+		await expect(page.getByRole("button", { name: /^Boopdex: 0 of \d+ booped$/ })).toBeVisible();
+	});
 });

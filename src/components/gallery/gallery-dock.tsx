@@ -19,6 +19,7 @@ import {
 	HeartIcon,
 	ListFilterIcon,
 	PanelBottomCloseIcon,
+	SparklesIcon,
 	XIcon,
 } from "lucide-react";
 import { type KeyboardEvent, type ReactNode, type Ref, useRef, useState } from "react";
@@ -133,6 +134,7 @@ export function GalleryDock({
 	favoritesOnly,
 	onFavoritesToggle,
 	onSurpriseMe,
+	onBoopWave,
 	trailingSlot,
 	onCollapse,
 	collapseRef,
@@ -145,6 +147,7 @@ export function GalleryDock({
 	favoritesOnly: boolean;
 	onFavoritesToggle: () => void;
 	onSurpriseMe: () => void;
+	onBoopWave?: (origin?: { x: number; y: number }) => void;
 	trailingSlot?: ReactNode;
 	onCollapse?: () => void;
 	collapseRef?: Ref<HTMLButtonElement>;
@@ -185,7 +188,7 @@ export function GalleryDock({
 			aria-expanded={open}
 			onClick={!isDesktop ? () => setOpen(true) : undefined}
 			className={cn(
-				"flex h-8 max-w-[min(14.5rem,calc(100vw-16.5rem))] min-w-0 items-center gap-1 rounded-lg px-2 text-xs font-medium transition-[transform,color,background-color] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] outline-none select-none corner-squircle hover:bg-muted hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50 active:scale-[0.97] motion-reduce:transition-none motion-reduce:active:scale-100 sm:gap-1.5 sm:px-2.5 squircle:rounded-xl",
+				"flex h-8 max-w-[min(14.5rem,calc(100vw-18.5rem))] min-w-0 items-center gap-1 rounded-lg px-2 text-xs font-medium transition-[transform,color,background-color] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] outline-none select-none corner-squircle hover:bg-muted hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50 active:scale-[0.97] motion-reduce:transition-none motion-reduce:active:scale-100 sm:gap-1.5 sm:px-2.5 squircle:rounded-xl",
 				isFiltered || open
 					? "bg-primary/12 text-foreground hover:bg-primary/18 dark:bg-primary/18 dark:hover:bg-primary/24"
 					: "text-muted-foreground",
@@ -281,6 +284,22 @@ export function GalleryDock({
 				<DicesIcon className="size-3.5 shrink-0" aria-hidden="true" />
 				<span className="hidden md:inline">{copy.surpriseMe}</span>
 			</Button>
+			{onBoopWave && (
+				<Button
+					type="button"
+					variant="ghost"
+					size="icon"
+					onClick={(event) => {
+						const rect = event.currentTarget.getBoundingClientRect();
+						onBoopWave({ x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 });
+					}}
+					aria-label={copy.boopWave}
+					title={copy.boopWaveShortcut}
+					className="size-8 rounded-lg text-muted-foreground transition-[transform,color,background-color] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] hover:text-foreground active:scale-[0.95] motion-reduce:transition-none motion-reduce:active:scale-100 squircle:rounded-xl"
+				>
+					<SparklesIcon className="size-3.5" aria-hidden="true" />
+				</Button>
+			)}
 			{onCollapse && (
 				<>
 					<div aria-hidden="true" className="mx-0.5 h-3.5 w-px shrink-0 bg-border" />

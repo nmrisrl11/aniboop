@@ -1,6 +1,6 @@
 "use client";
 
-import { Mascot, type BoopOrder } from "@/components/mascot/mascot";
+import { Mascot, type BoopOrder, type ReactMeta } from "@/components/mascot/mascot";
 import { BloomImageLoader } from "@/components/ui/image-loader";
 import type { GalleryCharacter } from "@/data/characters";
 import { brand } from "@/lib/brand";
@@ -57,7 +57,7 @@ const CharacterTile = memo(function CharacterTile({
 	boopOrder: BoopOrder;
 	isFavorite: boolean;
 	highlighted: boolean;
-	onReact?: (reaction: Reaction, characterId: string) => void;
+	onReact?: (reaction: Reaction, characterId: string, meta?: ReactMeta) => void;
 	onSelectCharacter?: (character: GalleryCharacter) => void;
 	onToggleFavorite?: (id: string) => void;
 }) {
@@ -134,8 +134,8 @@ const CharacterTile = memo(function CharacterTile({
 	}, []);
 
 	const handleReact = useCallback(
-		(reaction: Reaction) => {
-			onReact?.(reaction, character.id);
+		(reaction: Reaction, meta?: ReactMeta) => {
+			onReact?.(reaction, character.id, meta);
 		},
 		[onReact, character.id],
 	);
@@ -181,6 +181,7 @@ const CharacterTile = memo(function CharacterTile({
 						tabIndex={visibility === "focusable" ? 0 : -1}
 						trackPointer={!isMoving}
 						trackAcrossPage
+						participateInWave={visibility === "focusable" && !isMoving}
 					/>
 				)}
 			</div>
@@ -245,7 +246,7 @@ export function CharacterGrid({
 	boopOrder: BoopOrder;
 	favoriteIds?: ReadonlySet<string>;
 	initialIndex?: number;
-	onReact?: (reaction: Reaction, characterId: string) => void;
+	onReact?: (reaction: Reaction, characterId: string, meta?: ReactMeta) => void;
 	onSelectCharacter?: (character: GalleryCharacter) => void;
 	onToggleFavorite?: (id: string) => void;
 }) {

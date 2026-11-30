@@ -49,6 +49,8 @@ export const brand = {
 		favorited: "Favorited",
 		favorite: "Favorite",
 		surpriseMe: "Surprise me",
+		boopWave: "Boop wave",
+		boopWaveShortcut: "Boop wave (Shift+B)",
 		hideDock: "Hide controls",
 		showDock: "Show controls",
 		catalogResults: "Character results",

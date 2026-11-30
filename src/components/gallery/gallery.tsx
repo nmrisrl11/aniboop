@@ -5,6 +5,8 @@ import { CharacterGrid, type CharacterGridHandle } from "@/components/gallery/ch
 import { GalleryDock } from "@/components/gallery/gallery-dock";
 import { AppHeader } from "@/components/header/app-header";
 import { AppShell } from "@/components/layout/app-shell";
+import { triggerBoopWave } from "@/components/mascot/boop-wave";
+import type { ReactMeta } from "@/components/mascot/mascot";
 import { SplashScreen } from "@/components/splash/splash-screen";
 import {
 	resolveGalleryCharacters,
@@ -32,6 +34,8 @@ const CharacterDetails = dynamic(
 	() => import("@/components/character/character-details").then((mod) => mod.CharacterDetails),
 	{ ssr: false },
 );
+
+const WAVE_SOUND_THROTTLE_MS = 160;
 
 type SetQueryValue = (value: string | null, options?: Options) => Promise<URLSearchParams>;
 
@@ -111,6 +115,7 @@ export function Gallery({ catalog }: { catalog: readonly CatalogCharacter[] }) {
 	const gridRef = useRef<CharacterGridHandle>(null);
 	const selectedCharacterIdRef = useRef<string | null>(null);
 	const lastRandomIdRef = useRef<string | null>(null);
+	const lastWaveSoundAtRef = useRef(-Infinity);
 	const setCharacterQueryRef = useRef<SetQueryValue | null>(null);
 	const setSeriesQueryRef = useRef<SetQueryValue | null>(null);
 	const { soundEnabled, toggleSound, resumeSound, playReactionSound } = useReactionSound();
@@ -226,8 +231,55 @@ export function Gallery({ catalog }: { catalog: readonly CatalogCharacter[] }) {
 		void setCharacterQueryRef.current?.(pick.id, { history: isReroll ? "replace" : "push" });
 	}, [visibleCharacters]);
 
+	const handleBoopWave = useCallback(
+		(origin?: { x: number; y: number }) => {
+			resumeSound();
+			triggerBoopWave(origin);
+		},
+		[resumeSound],
+	);
+
+	useEffect(() => {
+		const handleKeyDown = (event: KeyboardEvent) => {
+			if (
+				event.repeat ||
+				event.ctrlKey ||
+				event.metaKey ||
+				event.altKey ||
+				!event.shiftKey ||
+				event.key.toLowerCase() !== "b"
+			) {
+				return;
+			}
+			if (catalogOpen || selectedCharacter !== null) return;
+			const target = event.target as HTMLElement | null;
+			if (
+				target &&
+				(target.tagName === "INPUT" ||
+					target.tagName === "TEXTAREA" ||
+					target.tagName === "SELECT" ||
+					target.isContentEditable)
+			) {
+				return;
+			}
+			event.preventDefault();
+			handleBoopWave();
+		};
+
+		window.addEventListener("keydown", handleKeyDown);
+		return () => window.removeEventListener("keydown", handleKeyDown);
+	}, [catalogOpen, selectedCharacter, handleBoopWave]);
+
 	const handleCharacterReact = useCallback(
-		(reaction: Reaction, characterId: string) => {
+		(reaction: Reaction, characterId: string, meta?: ReactMeta) => {
+			if (meta?.source === "wave") {
+				const now = performance.now();
+				if (now - lastWaveSoundAtRef.current >= WAVE_SOUND_THROTTLE_MS) {
+					lastWaveSoundAtRef.current = now;
+					playReactionSound(reaction);
+				}
+				return;
+			}
 			playReactionSound(reaction);
 			recordBoop(characterId);
 		},
@@ -357,6 +409,7 @@ export function Gallery({ catalog }: { catalog: readonly CatalogCharacter[] }) {
 						favoritesOnly={activeFavoritesOnly}
 						onFavoritesToggle={handleFavoritesToggle}
 						onSurpriseMe={handleSurpriseMe}
+						onBoopWave={handleBoopWave}
 						onCollapse={handleCollapseDock}
 						collapseRef={dockCollapseRef}
 						trailingSlot={

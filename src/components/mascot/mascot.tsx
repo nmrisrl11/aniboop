@@ -1,10 +1,11 @@
 "use client";
 
 // Adapted from nmrisrl-v2 and page-mascot. See THIRD_PARTY_NOTICES.txt.
-import { decodeImage } from "@/lib/image-decode";
+import { decodeImage, type DecodePriority } from "@/lib/image-decode";
 import { REACTIONS, type Reaction } from "@/lib/mascot-sprites";
 import { cn } from "@/lib/utils";
 import { type CSSProperties, useEffect, useRef, useState } from "react";
+import { computeWaveDelayMs, subscribeToBoopWave } from "./boop-wave";
 import { subscribeToPagePointer } from "./page-pointer";
 import { useMascotGesture } from "./use-mascot-gesture";
 
@@ -65,6 +66,8 @@ function aim(box: DOMRect, x: number, y: number, sector: number, deadZone: numbe
 }
 
 export type BoopOrder = "cycle" | "random" | "escalate";
+export type ReactSource = "user" | "wave";
+export type ReactMeta = { source: ReactSource };
 
 export type MascotProps = {
 	/** URLs of the matching 3×3 sprite sheets. */
@@ -80,6 +83,8 @@ export type MascotProps = {
 	trackPointer?: boolean;
 	/** Follow the cursor across the page, including when a center preview is supplied. */
 	trackAcrossPage?: boolean;
+	/** Join gallery-wide boop wave triggers while mounted. */
+	participateInWave?: boolean;
 	mode?: BoopOrder;
 	/** Overrides the expression pool for the selected mode. */
 	payoffs?: readonly Reaction[];
@@ -88,7 +93,7 @@ export type MascotProps = {
 	/** Distance in pixels at which a pending hold yields to a drag. */
 	dragThreshold?: number;
 	/** Called when an expression is shown. */
-	onReact?: (reaction: Reaction) => void;
+	onReact?: (reaction: Reaction, meta?: ReactMeta) => void;
 };
 
 export function Mascot(props: MascotProps) {
@@ -112,6 +117,7 @@ function MascotButton({
 	tabIndex,
 	trackPointer = true,
 	trackAcrossPage = !preview,
+	participateInWave = false,
 	mode = "cycle",
 	payoffs,
 	pinchReaction = "surprised",
@@ -263,9 +269,13 @@ function MascotButton({
 		};
 	}, []);
 
-	const loadReactions = () => {
+	const loadReactions = (priority: DecodePriority = "high", signal?: AbortSignal) => {
+		if (priority === "low") {
+			if (reactionSheet.current) return reactionSheet.current;
+			return decodeImage(reactions, { priority: "low", signal });
+		}
 		if (!reactionSheet.current) {
-			reactionSheet.current = decodeImage(reactions).then((loaded) => {
+			reactionSheet.current = decodeImage(reactions, { priority: "high" }).then((loaded) => {
 				if (!loaded) reactionSheet.current = null;
 				return loaded;
 			});
@@ -281,15 +291,22 @@ function MascotButton({
 		return scheduled.version;
 	};
 
-	const play = async (frames: ReactionFrame[]) => {
+	const play = async (
+		frames: ReactionFrame[],
+		options?: { source?: ReactSource; priority?: DecodePriority; signal?: AbortSignal },
+	) => {
+		const source = options?.source ?? "user";
+		const priority = options?.priority ?? "high";
 		const version = clearPlayback();
-		if (!(await loadReactions()) || version !== playback.current.version) return;
+		if (!(await loadReactions(priority, options?.signal)) || version !== playback.current.version) {
+			return;
+		}
 
 		for (const { at, expression } of frames) {
 			const show = () => {
 				if (version !== playback.current.version) return;
 				setReaction(expression);
-				if (expression) onReact?.(expression);
+				if (expression) onReact?.(expression, { source });
 			};
 			if (at === 0) show();
 			else playback.current.timers.push(window.setTimeout(show, at));
@@ -303,43 +320,102 @@ function MascotButton({
 		}
 	};
 
-	const boop = () => {
+	const boop = (source: ReactSource = "user", signal?: AbortSignal) => {
 		const pool = payoffs?.length ? payoffs : mode === "escalate" ? DEFAULT_PAYOFFS : REACTIONS;
+		const playOptions = {
+			source,
+			priority: (source === "wave" ? "low" : "high") as DecodePriority,
+			signal,
+		};
 		animate(SQUASH, { duration: 420, easing: "linear" });
 
 		if (mode === "escalate") {
-			const now = performance.now();
-			const streak = boops.current;
-			streak.count = now - streak.at < 1600 ? streak.count + 1 : 1;
-			streak.at = now;
-			if (streak.count >= 4) {
-				streak.count = 0;
-				void play([
-					{ at: 0, expression: "dizzy" },
-					{ at: DIZZY_END, expression: null },
-				]);
-				return;
+			if (source === "user") {
+				const now = performance.now();
+				const streak = boops.current;
+				streak.count = now - streak.at < 1600 ? streak.count + 1 : 1;
+				streak.at = now;
+				if (streak.count >= 4) {
+					streak.count = 0;
+					void play(
+						[
+							{ at: 0, expression: "dizzy" },
+							{ at: DIZZY_END, expression: null },
+						],
+						playOptions,
+					);
+					return;
+				}
 			}
 			// Keep the payoff cycle independent of the rapid-boop counter.
 			const next = pool[cycleStep.current++ % pool.length];
-			void play([
-				{ at: 0, expression: "blink" },
-				{ at: 120, expression: next },
-				{ at: BOOP_END, expression: null },
-			]);
+			void play(
+				[
+					{ at: 0, expression: "blink" },
+					{ at: 120, expression: next },
+					{ at: BOOP_END, expression: null },
+				],
+				playOptions,
+			);
 			return;
 		}
 
 		const index = mode === "cycle" ? cycleStep.current++ : Math.floor(Math.random() * pool.length);
-		void play([
-			{ at: 0, expression: pool[index % pool.length] },
-			{ at: BOOP_END, expression: null },
-		]);
+		void play(
+			[
+				{ at: 0, expression: pool[index % pool.length] },
+				{ at: BOOP_END, expression: null },
+			],
+			playOptions,
+		);
 	};
+
+	const waveBoopRef = useRef<(signal: AbortSignal) => void>(() => {});
+	useEffect(() => {
+		waveBoopRef.current = (signal: AbortSignal) => boop("wave", signal);
+	});
+
+	useEffect(() => {
+		if (!participateInWave) return;
+		const button = buttonRef.current;
+		if (!button) return;
+
+		let timer: number | undefined;
+		let controller: AbortController | null = null;
+
+		const cancelPendingWave = () => {
+			window.clearTimeout(timer);
+			timer = undefined;
+			controller?.abort();
+			controller = null;
+		};
+
+		const unsubscribe = subscribeToBoopWave(({ originX, originY }) => {
+			cancelPendingWave();
+			const reducedMotion = window.matchMedia(REDUCED_MOTION).matches;
+			const box = button.getBoundingClientRect();
+			const delay = reducedMotion
+				? 0
+				: computeWaveDelayMs(originX, originY, box.left + box.width / 2, box.top + box.height / 2);
+			const nextController = new AbortController();
+			controller = nextController;
+			const run = () => {
+				timer = undefined;
+				waveBoopRef.current(nextController.signal);
+			};
+			if (delay === 0) run();
+			else timer = window.setTimeout(run, delay);
+		});
+
+		return () => {
+			cancelPendingWave();
+			unsubscribe();
+		};
+	}, [participateInWave]);
 
 	const gesture = useMascotGesture({
 		dragThreshold,
-		onPress: preview ? undefined : loadReactions,
+		onPress: preview ? undefined : () => void loadReactions(),
 		onSqueeze: (pinching) => {
 			animation.current?.cancel();
 			if (!pinching) animate(PINCH_WOBBLE, { duration: 280, iterations: Infinity });
@@ -374,7 +450,7 @@ function MascotButton({
 				{ at: 750, expression: null },
 			]);
 		},
-		onBoop: boop,
+		onBoop: () => boop("user"),
 	});
 
 	const direction = trackPointer && sector !== -1 ? CLOCKWISE_CELLS[sector] : CENTER_CELL;
@@ -399,7 +475,7 @@ function MascotButton({
 			onPointerEnter={(event) => {
 				if (!preview && event.pointerType !== "touch") void loadReactions();
 			}}
-			onFocus={preview ? undefined : loadReactions}
+			onFocus={preview ? undefined : () => void loadReactions()}
 			onContextMenu={(event) => event.preventDefault()}
 			{...gesture}
 		>

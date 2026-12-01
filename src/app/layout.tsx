@@ -57,7 +57,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
 				)}
 				{R2_ASSETS_ORIGIN && (
 					<>
-						<link rel="preconnect" href={R2_ASSETS_ORIGIN} crossOrigin="anonymous" />
+						<link rel="preconnect" href={R2_ASSETS_ORIGIN} />
 						<link rel="dns-prefetch" href={R2_ASSETS_ORIGIN} />
 					</>
 				)}

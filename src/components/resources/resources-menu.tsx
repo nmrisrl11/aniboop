@@ -122,7 +122,7 @@ export function ResourcesMenu({ triggerClassName }: { triggerClassName?: string 
 							);
 						})}
 					</DropdownMenuGroup>
-					<div role="separator" className="my-1.5 h-px bg-border" />
+					<hr className="my-1.5 h-px border-0 bg-border" />
 					<DropdownMenuLabel className="px-2 pt-0.5 pb-1.5 text-[11px] font-medium text-muted-foreground">
 						{copy.projectLabel}
 					</DropdownMenuLabel>

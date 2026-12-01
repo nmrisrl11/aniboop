@@ -16,7 +16,7 @@ export function CreditsContent() {
 							href={href}
 							target="_blank"
 							rel="noreferrer"
-							className="group relative flex items-start gap-3.5 rounded-xl border border-transparent p-3 transition-all duration-160 ease-out corner-squircle hover:border-border hover:bg-muted/50 focus-visible:outline-2 focus-visible:outline-ring active:scale-[0.99] motion-reduce:transition-none motion-reduce:active:scale-100 squircle:rounded-3xl"
+							className="group relative flex items-start gap-3.5 rounded-xl border border-transparent p-3 transition-[scale,background-color,border-color] duration-160 ease-out corner-squircle hover:border-border hover:bg-muted/50 focus-visible:outline-2 focus-visible:outline-ring active:scale-[0.99] motion-reduce:transition-none motion-reduce:active:scale-100 squircle:rounded-3xl"
 						>
 							<div className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-muted text-foreground transition-colors duration-160 corner-squircle group-hover:bg-primary/10 group-hover:text-primary motion-reduce:transition-none squircle:rounded-full">
 								<Icon className="size-4.5" aria-hidden="true" />
@@ -32,7 +32,7 @@ export function CreditsContent() {
 									</div>
 									<ExternalLinkIcon
 										aria-hidden="true"
-										className="size-3.5 shrink-0 text-muted-foreground transition-all duration-160 ease-out group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-foreground motion-reduce:transition-none motion-reduce:group-hover:translate-x-0 motion-reduce:group-hover:translate-y-0"
+										className="size-3.5 shrink-0 text-muted-foreground transition-[translate,color] duration-160 ease-out group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-foreground motion-reduce:transition-none motion-reduce:group-hover:translate-x-0 motion-reduce:group-hover:translate-y-0"
 									/>
 								</div>
 								<p className="mt-1 text-xs leading-relaxed text-muted-foreground">{description}</p>

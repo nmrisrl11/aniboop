@@ -7,6 +7,7 @@ Use Node.js 22.12 or later and npm. Install the lockfile dependencies with `npm 
 | `npm run dev`               | Run the Next.js development server                                                                          |
 | `npm run build`             | Build the app for production                                                                                |
 | `npm run start`             | Serve the production build locally                                                                          |
+| `npm run typecheck`         | Run TypeScript type checking (`tsc --noEmit`)                                                               |
 | `npm run lint`              | Run Oxlint with React, TypeScript, and Next.js rules                                                        |
 | `npm run lint:fix`          | Apply safe Oxlint fixes                                                                                     |
 | `npm run lint:eslint`       | Run the remaining Next.js ESLint checks                                                                     |
@@ -32,6 +33,7 @@ The [sync-and-push skill](../.agents/skills/sync-and-push/SKILL.md) documents th
 
 ## Testing and CI
 
+- **Git hooks (`lefthook.yml`):** Installed automatically via `npm install` (`prepare` runs `lefthook install`, or run `npx lefthook install` manually). `pre-commit` runs Oxlint, ESLint, Tailwind CSS lint, and Oxfmt (`--check`) in parallel on staged files; `pre-push` runs `npm run typecheck` and `npm run test:unit` in parallel. Run hooks manually with `npx lefthook run pre-commit` or `npx lefthook run pre-push --force`, or bypass once with `LEFTHOOK=0` or `--no-verify`.
 - **Unit tests (`tests/unit/`):** Run `npm run test:unit` (or `npm run test:unit:watch`) using Vitest (`vitest.config.mts`, `jsdom`, `vmThreads` pool) and React Testing Library to cover catalog integrity, asset URLs, series/sprite helpers, and client hooks.
 - **E2E tests (`tests/e2e/`):** Run `npx playwright install chromium` once locally, build the app with `npm run build`, and run `npm run test:e2e` (or `npm run test:e2e:ui` for interactive trace inspection). The shared Playwright fixture (`tests/e2e/fixtures.ts`) intercepts mascot `.webp` requests in memory so E2E runs cleanly without Cloudflare R2 credentials or local gitignored WebPs.
 - **GitHub Actions CI & Vercel deploys (`.github/workflows/ci.yml`, `vercel.json`):** Pull requests and pushes to `main` run `lint-and-unit` and `build-and-e2e` in parallel with npm, `.next/cache`, and Playwright Chromium caching. Automatic un-gated Vercel Git deployments are disabled via `vercel.json`; on `main` pushes with `VERCEL_TOKEN`, `VERCEL_ORG_ID`, and `VERCEL_PROJECT_ID` configured in GitHub repository secrets, CI builds once via `vercel build --prod`, runs Playwright against that build, packs `.vercel` and `.next` (excluding `.next/cache`) to preserve symlinks, and deploys directly with `vercel deploy --prebuilt --prod`. Keep `NEXT_PUBLIC_R2_ASSETS_URL` non-sensitive in Vercel so `vercel pull` fetches it cleanly.

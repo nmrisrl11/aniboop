@@ -20,6 +20,26 @@
 			"id": "leorio",
 			"name": "Leorio Paradinight",
 			"v": "efe054e9"
+		},
+		{
+			"id": "chrollo",
+			"name": "Chrollo Lucilfer",
+			"v": "fd5a1c9b"
+		},
+		{
+			"id": "hisoka",
+			"name": "Hisoka Morow",
+			"v": "7ad0e5db"
+		},
+		{
+			"id": "meruem",
+			"name": "Meruem",
+			"v": "b2d3fc8a"
+		},
+		{
+			"id": "neferpitou",
+			"name": "Neferpitou",
+			"v": "0489661d"
 		}
 	]
 }

@@ -145,6 +145,31 @@
 			"id": "thirteen",
 			"name": "Thirteen",
 			"v": "f582b79d"
+		},
+		{
+			"id": "all-for-one",
+			"name": "All For One",
+			"v": "8459121c"
+		},
+		{
+			"id": "dabi",
+			"name": "Dabi",
+			"v": "25a7a771"
+		},
+		{
+			"id": "shigaraki",
+			"name": "Tomura Shigaraki",
+			"v": "4a638f87"
+		},
+		{
+			"id": "toga",
+			"name": "Himiko Toga",
+			"v": "b803396d"
+		},
+		{
+			"id": "twice",
+			"name": "Twice",
+			"v": "979888cc"
 		}
 	]
 }

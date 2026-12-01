@@ -58,15 +58,15 @@ Files in R2 are stored under three top-level prefixes matching [`src/lib/assets.
 aniboop-assets (Bucket root)
 ├── previews/
 │   ├── aizawa.webp
-│   └── ... (229 files)
+│   └── ... (280 files)
 ├── gallery-sheets/
 │   ├── aizawa-directions.webp
 │   ├── aizawa-reactions.webp
-│   └── ... (458 files)
+│   └── ... (560 files)
 └── sheets/
     ├── aizawa-directions.webp
     ├── aizawa-reactions.webp
-    └── ... (458 files)
+    └── ... (560 files)
 ```
 
 ### CORS Policy
@@ -173,7 +173,7 @@ npm run mascot:update -- --id <id>
 
 Cloudflare R2 free tier allowances renew monthly with **\$0 cost**:
 
-- **Storage:** 10 GB / month free (AniBoop’s 1145 catalog WebPs for 229 characters total about 0.108 GB, or 1.08% of the quota).
+- **Storage:** 10 GB / month free (AniBoop’s 1400 catalog WebPs for 280 characters total about 0.132 GB, or 1.32% of the quota).
 - **Class A Operations (Upload / Write / List):** 1,000,000 requests / month free (Adding or updating 1 character = 5 writes).
 - **Class B Operations (Download / Read):** 10,000,000 requests / month free (dramatically reduced by Cloudflare edge caching).
 - **Egress (Bandwidth):** **\$0.00 unlimited free** (no outbound transfer fees).

@@ -35,6 +35,26 @@
 			"id": "vegeta",
 			"name": "Vegeta",
 			"v": "0845728e"
+		},
+		{
+			"id": "broly",
+			"name": "Broly",
+			"v": "388921b6"
+		},
+		{
+			"id": "cell",
+			"name": "Cell",
+			"v": "7b8051f5"
+		},
+		{
+			"id": "frieza",
+			"name": "Frieza",
+			"v": "bb9091a9"
+		},
+		{
+			"id": "majin-buu",
+			"name": "Majin Buu",
+			"v": "06e6d5d2"
 		}
 	]
 }

@@ -50,6 +50,31 @@
 			"id": "tsunade",
 			"name": "Tsunade",
 			"v": "6f0d2fd2"
+		},
+		{
+			"id": "itachi",
+			"name": "Itachi Uchiha",
+			"v": "1dd0766c"
+		},
+		{
+			"id": "madara",
+			"name": "Madara Uchiha",
+			"v": "7d764764"
+		},
+		{
+			"id": "obito",
+			"name": "Obito Uchiha",
+			"v": "7e970eb0"
+		},
+		{
+			"id": "orochimaru",
+			"name": "Orochimaru",
+			"v": "7042ecf9"
+		},
+		{
+			"id": "pain",
+			"name": "Pain",
+			"v": "a578e011"
 		}
 	]
 }

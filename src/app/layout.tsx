@@ -2,7 +2,7 @@ import { ThemeProvider } from "@/components/theme/theme-provider";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { R2_ASSETS_ORIGIN } from "@/lib/assets";
 import { brand } from "@/lib/brand";
-import { publicSiteUrl } from "@/lib/site";
+import { metadataBaseUrl, publicSiteUrl } from "@/lib/site";
 import { splashInitScript } from "@/lib/splash";
 import { Analytics } from "@vercel/analytics/next";
 import type { Metadata } from "next";
@@ -27,7 +27,7 @@ const inter = localFont({
 });
 
 export const metadata: Metadata = {
-	metadataBase: publicSiteUrl,
+	metadataBase: metadataBaseUrl,
 	applicationName: brand.name,
 	authors: [{ name: brand.author }],
 	publisher: brand.name,

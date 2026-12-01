@@ -45,6 +45,26 @@
 			"id": "yuta",
 			"name": "Yuta Okkotsu",
 			"v": "7f712c66"
+		},
+		{
+			"id": "geto",
+			"name": "Suguru Geto",
+			"v": "5c058382"
+		},
+		{
+			"id": "mahito",
+			"name": "Mahito",
+			"v": "ada66859"
+		},
+		{
+			"id": "sukuna",
+			"name": "Ryomen Sukuna",
+			"v": "0f1523e6"
+		},
+		{
+			"id": "toji",
+			"name": "Toji Fushiguro",
+			"v": "9ccddce9"
 		}
 	]
 }

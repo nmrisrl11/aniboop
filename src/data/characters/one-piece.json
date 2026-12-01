@@ -50,6 +50,46 @@
 			"id": "usopp",
 			"name": "Usopp",
 			"v": "6f1dc911"
+		},
+		{
+			"id": "ace",
+			"name": "Portgas D. Ace",
+			"v": "6b630316"
+		},
+		{
+			"id": "buggy",
+			"name": "Buggy",
+			"v": "a1232a79"
+		},
+		{
+			"id": "crocodile",
+			"name": "Crocodile",
+			"v": "cc70c778"
+		},
+		{
+			"id": "doflamingo",
+			"name": "Donquixote Doflamingo",
+			"v": "f1756b25"
+		},
+		{
+			"id": "kaido",
+			"name": "Kaido",
+			"v": "7546689f"
+		},
+		{
+			"id": "law",
+			"name": "Trafalgar Law",
+			"v": "64f99829"
+		},
+		{
+			"id": "sabo",
+			"name": "Sabo",
+			"v": "373f6892"
+		},
+		{
+			"id": "shanks",
+			"name": "Shanks",
+			"v": "6158c55a"
 		}
 	]
 }

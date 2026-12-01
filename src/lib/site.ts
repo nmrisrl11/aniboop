@@ -18,4 +18,23 @@ function getPublicSiteUrl(): URL | undefined {
 	return url;
 }
 
+function getMetadataBaseUrl(siteUrl: URL | undefined): URL {
+	if (siteUrl) {
+		return siteUrl;
+	}
+
+	const vercelUrl = process.env.VERCEL_URL?.trim();
+	if (vercelUrl) {
+		const candidate = /^https?:\/\//i.test(vercelUrl) ? vercelUrl : `https://${vercelUrl}`;
+		const parsed = URL.parse(candidate);
+		if (parsed) {
+			return parsed;
+		}
+	}
+
+	const port = process.env.PORT?.trim() || "3000";
+	return URL.parse(`http://localhost:${port}`) ?? new URL("http://localhost:3000");
+}
+
 export const publicSiteUrl = getPublicSiteUrl();
+export const metadataBaseUrl = getMetadataBaseUrl(publicSiteUrl);

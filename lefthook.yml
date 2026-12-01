@@ -1,0 +1,40 @@
+# Lefthook Git hook configuration — https://lefthook.dev/configuration/
+# Bypass hooks once with `LEFTHOOK=0 git commit ...` or `--no-verify`.
+
+pre-commit:
+  parallel: true
+  jobs:
+    - name: oxlint
+      glob: "*.{js,jsx,ts,tsx,mjs,cjs,mts,cts}"
+      exclude:
+        - ".agents/**"
+        - "next-env.d.ts"
+      run: npx oxlint {staged_files}
+
+    - name: eslint
+      glob: "*.{js,jsx,ts,tsx,mjs,cjs,mts,cts}"
+      exclude:
+        - ".agents/**"
+        - "next-env.d.ts"
+      run: npx eslint {staged_files}
+
+    - name: tailwind-lint
+      glob: "src/**/*.{js,jsx,ts,tsx,css,mdx}"
+      run: npx tailwind-lint --config src/app/globals.css {staged_files}
+
+    - name: oxfmt
+      glob: "*.{js,jsx,ts,tsx,mjs,cjs,mts,cts,json,css,md,mdx,yml,yaml,html}"
+      exclude:
+        - ".agents/**"
+        - "next-env.d.ts"
+        - "package-lock.json"
+      run: npx oxfmt --check {staged_files}
+
+pre-push:
+  parallel: true
+  jobs:
+    - name: typecheck
+      run: npm run typecheck
+
+    - name: unit-tests
+      run: npm run test:unit

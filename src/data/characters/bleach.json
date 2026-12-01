@@ -60,6 +60,16 @@
 			"id": "yoruichi",
 			"name": "Yoruichi Shihouin",
 			"v": "61244d08"
+		},
+		{
+			"id": "grimmjow",
+			"name": "Grimmjow Jaegerjaquez",
+			"v": "0aa52839"
+		},
+		{
+			"id": "ulquiorra",
+			"name": "Ulquiorra Cifer",
+			"v": "5275aea0"
 		}
 	]
 }

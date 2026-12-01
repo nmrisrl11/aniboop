@@ -75,6 +75,31 @@
 			"id": "tengen",
 			"name": "Tengen Uzui",
 			"v": "ea2d36b2"
+		},
+		{
+			"id": "akaza",
+			"name": "Akaza",
+			"v": "d95aa1ba"
+		},
+		{
+			"id": "daki",
+			"name": "Daki",
+			"v": "e7cd89b9"
+		},
+		{
+			"id": "doma",
+			"name": "Doma",
+			"v": "f0680584"
+		},
+		{
+			"id": "kokushibo",
+			"name": "Kokushibo",
+			"v": "e93df279"
+		},
+		{
+			"id": "muzan",
+			"name": "Muzan Kibutsuji",
+			"v": "402e7f90"
 		}
 	]
 }

@@ -35,6 +35,31 @@
 			"id": "winry",
 			"name": "Winry Rockbell",
 			"v": "83bb4869"
+		},
+		{
+			"id": "envy",
+			"name": "Envy",
+			"v": "6a322edc"
+		},
+		{
+			"id": "greed",
+			"name": "Greed",
+			"v": "e0700d0f"
+		},
+		{
+			"id": "king-bradley",
+			"name": "King Bradley",
+			"v": "d2c84075"
+		},
+		{
+			"id": "lust",
+			"name": "Lust",
+			"v": "e60b4cc8"
+		},
+		{
+			"id": "scar",
+			"name": "Scar",
+			"v": "dd481b2d"
 		}
 	]
 }

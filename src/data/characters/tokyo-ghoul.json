@@ -20,6 +20,21 @@
 			"id": "hide",
 			"name": "Hideyoshi Nagachika",
 			"v": "d0173516"
+		},
+		{
+			"id": "eto",
+			"name": "Eto Yoshimura",
+			"v": "aaea7263"
+		},
+		{
+			"id": "juuzou",
+			"name": "Juuzou Suzuya",
+			"v": "f76483cd"
+		},
+		{
+			"id": "rize",
+			"name": "Rize Kamishiro",
+			"v": "e50b3a79"
 		}
 	]
 }

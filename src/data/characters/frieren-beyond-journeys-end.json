@@ -30,6 +30,11 @@
 			"id": "ubel",
 			"name": "Übel",
 			"v": "93f69a7d"
+		},
+		{
+			"id": "aura",
+			"name": "Aura the Guillotine",
+			"v": "c41f70d0"
 		}
 	]
 }

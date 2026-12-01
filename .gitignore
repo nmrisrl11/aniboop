@@ -29,8 +29,9 @@
 /temp/
 __pycache__/
 
-# Local-only release notes
+# Local-only docs
 /docs/CHANGELOG.local.md
+/docs/CHARACTERS_TO_ADD.local.md
 
 # Local mascot assets (served from Cloudflare R2 in production)
 /public/mascots/raw/*

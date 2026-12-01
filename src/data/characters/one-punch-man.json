@@ -35,6 +35,21 @@
 			"id": "tatsumaki",
 			"name": "Tatsumaki",
 			"v": "26ffca05"
+		},
+		{
+			"id": "boros",
+			"name": "Boros",
+			"v": "9d756d38"
+		},
+		{
+			"id": "garou",
+			"name": "Garou",
+			"v": "ca608d8b"
+		},
+		{
+			"id": "sonic",
+			"name": "Speed-o'-Sound Sonic",
+			"v": "dfb8e8aa"
 		}
 	]
 }

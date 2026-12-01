@@ -20,6 +20,16 @@
 			"id": "kuwabara",
 			"name": "Kazuma Kuwabara",
 			"v": "d22aae11"
+		},
+		{
+			"id": "elder-toguro",
+			"name": "Elder Toguro",
+			"v": "9c958829"
+		},
+		{
+			"id": "younger-toguro",
+			"name": "Younger Toguro",
+			"v": "7be2f799"
 		}
 	]
 }

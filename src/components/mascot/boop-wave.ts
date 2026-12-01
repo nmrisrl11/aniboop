@@ -13,6 +13,11 @@ type WaveListener = (event: BoopWaveEvent) => void;
 const listeners = new Set<WaveListener>();
 let nextWaveId = 1;
 let lastWaveAt = -Infinity;
+let paused = false;
+
+export function setBoopWavePaused(nextPaused: boolean) {
+	paused = nextPaused;
+}
 
 export function computeWaveDelayMs(
 	originX: number,
@@ -32,7 +37,7 @@ export function subscribeToBoopWave(listener: WaveListener) {
 }
 
 export function triggerBoopWave(origin?: { x: number; y: number }): BoopWaveEvent | null {
-	if (listeners.size === 0) return null;
+	if (paused || listeners.size === 0) return null;
 
 	const now = performance.now();
 	if (now - lastWaveAt < BOOP_WAVE_COOLDOWN_MS) return null;
@@ -55,4 +60,5 @@ export function triggerBoopWave(origin?: { x: number; y: number }): BoopWaveEven
 export function resetBoopWaveState() {
 	lastWaveAt = -Infinity;
 	nextWaveId = 1;
+	paused = false;
 }

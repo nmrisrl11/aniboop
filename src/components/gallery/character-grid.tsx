@@ -1,6 +1,8 @@
 "use client";
 
+import { setBoopWavePaused } from "@/components/mascot/boop-wave";
 import { Mascot, type BoopOrder, type ReactMeta } from "@/components/mascot/mascot";
+import { setPagePointerPaused } from "@/components/mascot/page-pointer";
 import { BloomImageLoader } from "@/components/ui/image-loader";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import type { GalleryCharacter } from "@/data/characters";
@@ -45,7 +47,6 @@ let tileObserver: IntersectionObserver | undefined;
 const CharacterTile = memo(function CharacterTile({
 	character,
 	bloomDelayMs,
-	isMoving,
 	boopOrder,
 	isFavorite,
 	highlighted,
@@ -55,7 +56,6 @@ const CharacterTile = memo(function CharacterTile({
 }: {
 	character: GalleryCharacter;
 	bloomDelayMs: number;
-	isMoving: boolean;
 	boopOrder: BoopOrder;
 	isFavorite: boolean;
 	highlighted: boolean;
@@ -87,16 +87,20 @@ const CharacterTile = memo(function CharacterTile({
 				: "loading";
 	const previewReady = activeStatus === "cached" || activeStatus === "loaded";
 	const previewSettled = previewReady || activeStatus === "failed";
-	const showLoader = dismissedPreview !== preview;
+	const showLoader = visibility !== "outside" && dismissedPreview !== preview;
 
 	useEffect(() => {
 		if (visibility === "outside" || previewSettled) return;
 		let active = true;
-		void decodeImage(preview).then((decoded) => {
-			if (active) setDecodeState({ url: preview, status: decoded ? "loaded" : "failed" });
+		const controller = new AbortController();
+		void decodeImage(preview, { priority: "high", signal: controller.signal }).then((decoded) => {
+			if (active && !controller.signal.aborted) {
+				setDecodeState({ url: preview, status: decoded ? "loaded" : "failed" });
+			}
 		});
 		return () => {
 			active = false;
+			controller.abort();
 		};
 	}, [preview, previewSettled, visibility]);
 
@@ -180,7 +184,7 @@ const CharacterTile = memo(function CharacterTile({
 						label={character.name}
 						size={PREVIEW_SIZE}
 						className={cn(
-							"rounded-2xl corner-squircle squircle:rounded-4xl",
+							"rounded-2xl",
 							activeStatus === "loaded" &&
 								"animate-in duration-200 ease-out fade-in motion-reduce:animate-none",
 						)}
@@ -188,9 +192,9 @@ const CharacterTile = memo(function CharacterTile({
 						onReact={onReact ? handleReact : undefined}
 						dragThreshold={DRAG_THRESHOLD}
 						tabIndex={visibility === "focusable" ? 0 : -1}
-						trackPointer={!isMoving}
+						trackPointer
 						trackAcrossPage
-						participateInWave={visibility === "focusable" && !isMoving}
+						participateInWave={visibility === "focusable"}
 					/>
 				)}
 			</div>
@@ -207,7 +211,7 @@ const CharacterTile = memo(function CharacterTile({
 					)}
 					<div
 						className={cn(
-							"absolute top-2.5 right-2.5 z-10 flex flex-col items-center gap-0.5 rounded-xl border border-border/60 bg-card/90 p-0.5 shadow-xs backdrop-blur-xs transition-[transform,opacity] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] corner-squircle motion-reduce:scale-100 motion-reduce:transition-opacity max-md:top-2 max-md:right-2 max-md:scale-100 max-md:opacity-95 squircle:rounded-2xl",
+							"absolute top-2.5 right-2.5 z-10 flex flex-col items-center gap-0.5 rounded-xl border border-border/60 bg-card/95 p-0.5 shadow-xs transition-[transform,opacity] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] corner-squircle motion-reduce:scale-100 motion-reduce:transition-opacity max-md:top-2 max-md:right-2 max-md:scale-100 max-md:opacity-95 squircle:rounded-2xl",
 							copyingSticker || stickerCopied || stickerCopyFailed
 								? "scale-100 opacity-100"
 								: "scale-95 opacity-0 group-focus-within/tile:scale-100 group-focus-within/tile:opacity-100 group-hover/tile:scale-100 group-hover/tile:opacity-100",
@@ -325,7 +329,7 @@ const CharacterTile = memo(function CharacterTile({
 	);
 });
 
-export function CharacterGrid({
+export const CharacterGrid = memo(function CharacterGrid({
 	ref,
 	characters,
 	boopOrder,
@@ -385,14 +389,18 @@ export function CharacterGrid({
 		[scheduleClearHighlight],
 	);
 
+	const handleMovingChange = useCallback((moving: boolean) => {
+		setPagePointerPaused(moving);
+		setBoopWavePaused(moving);
+	}, []);
+
 	const renderItem = useCallback(
-		({ gridIndex, isMoving, position }: ItemConfig) => {
+		({ gridIndex, position }: ItemConfig) => {
 			const character = characters[gridIndex % characters.length];
 			return character ? (
 				<CharacterTile
 					character={character}
 					bloomDelayMs={-Math.round(Math.hypot(position.x, position.y) * 180)}
-					isMoving={isMoving}
 					boopOrder={boopOrder}
 					isFavorite={favoriteIds?.has(character.id) ?? false}
 					highlighted={highlightedIndex === gridIndex}
@@ -421,6 +429,7 @@ export function CharacterGrid({
 			describedBy="grid-instructions"
 			gridSize={GRID_SIZE}
 			renderItem={renderItem}
+			onMovingChange={handleMovingChange}
 		/>
 	);
-}
+});

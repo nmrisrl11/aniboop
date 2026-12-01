@@ -25,7 +25,7 @@ Use Node.js 22.12 or later and npm. Install the lockfile dependencies with `npm 
 | `npm run mascot:update`     | Replace an existing mascot's artwork, upload all 5 to R2 first, back up locally, and refresh its `v` hash   |
 | `npm run mascot:sync-r2`    | Sync, audit (`--check`), or verify live CDN bytes (`--verify-cdn`) across all mascot tiers on Cloudflare R2 |
 
-The [VS Code workspace settings](../.vscode/settings.json) configure Oxfmt on save and point Tailwind IntelliSense at the global stylesheet. The workspace also includes tasks and Next.js debug profiles.
+The [VS Code workspace settings](../.vscode/settings.json) configure Oxfmt on save and point Tailwind IntelliSense at the global stylesheet. The workspace also includes tasks and Next.js debug profiles. In local development (`NODE_ENV === "development"`), [`src/app/layout.tsx`](../src/app/layout.tsx) loads [React Scan](https://react-scan.com/) (`auto.global.js`) for live FPS and render-highlight diagnostics; it is excluded from production builds.
 
 Tailwind lint uses [`src/app/globals.css`](../src/app/globals.css) and checks source under `src/`. The CLI and IntelliSense share class extraction settings for `className`, `cn`, `clsx`, and `cva`. Canonical class suggestions and conflicts are warnings by default. Review these even when the command exits successfully. Preview available fixes with `npm run lint:tailwind -- --dry-run`. Oxfmt handles class ordering. See [Tailwind CSS lint rules](../AGENTS.md#tailwind-css-lint) for the project conventions.
 

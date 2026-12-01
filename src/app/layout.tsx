@@ -7,6 +7,7 @@ import { splashInitScript } from "@/lib/splash";
 import { Analytics } from "@vercel/analytics/next";
 import type { Metadata } from "next";
 import localFont from "next/font/local";
+import Script from "next/script";
 import { NuqsAdapter } from "nuqs/adapters/next/app";
 import "./globals.css";
 
@@ -47,6 +48,13 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
 			suppressHydrationWarning
 		>
 			<head>
+				{process.env.NODE_ENV === "development" && (
+					<Script
+						src="https://unpkg.com/react-scan/dist/auto.global.js"
+						crossOrigin="anonymous"
+						strategy="beforeInteractive"
+					/>
+				)}
 				{R2_ASSETS_ORIGIN && (
 					<>
 						<link rel="preconnect" href={R2_ASSETS_ORIGIN} crossOrigin="anonymous" />

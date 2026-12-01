@@ -12,7 +12,7 @@ import {
 	resolveGalleryCharacters,
 	type CatalogCharacter,
 	type GalleryCharacter,
-} from "@/data/characters";
+} from "@/data/character-types";
 import { useBoopOrder } from "@/hooks/use-boop-order";
 import { useBoopdex } from "@/hooks/use-boopdex";
 import { useFavorites } from "@/hooks/use-favorites";

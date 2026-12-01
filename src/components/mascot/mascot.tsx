@@ -1,7 +1,7 @@
 "use client";
 
 // Adapted from nmrisrl-v2 and page-mascot. See THIRD_PARTY_NOTICES.txt.
-import { decodeImage, type DecodePriority } from "@/lib/image-decode";
+import { decodeImage, isImageDecoded, type DecodePriority } from "@/lib/image-decode";
 import { REACTIONS, type Reaction } from "@/lib/mascot-sprites";
 import { cn } from "@/lib/utils";
 import { type CSSProperties, useEffect, useRef, useState } from "react";
@@ -19,6 +19,7 @@ const HYSTERESIS = 0.12;
 const REDUCED_MOTION = "(prefers-reduced-motion: reduce)";
 const GAZE_DELAY = 160;
 const MAX_PAGE_GAZE_DELAY = 480;
+const MAX_PAGE_GAZE_DECODE_DISTANCE = 560;
 const DIRECTION_RETRY_DELAY = 2000;
 const DEFAULT_PAYOFFS: readonly Reaction[] = ["heart", "sparkle", "delighted"];
 const BOOP_END = 560;
@@ -141,7 +142,8 @@ function MascotButton({
 	const animation = useRef<Animation | undefined>(undefined);
 	const cycleStep = useRef(0);
 	const boops = useRef({ count: 0, at: 0 });
-	const directionsReady = useRef(false);
+	const directionsReady = useRef(isImageDecoded(directions));
+	const [directionsLoaded, setDirectionsLoaded] = useState(() => isImageDecoded(directions));
 	const [sector, setSector] = useState(-1);
 	const [reaction, setReaction] = useState<Reaction | null>(null);
 
@@ -198,6 +200,7 @@ function MascotButton({
 				return;
 			}
 			directionsReady.current = true;
+			setDirectionsLoaded(true);
 			setSector(currentSector);
 		};
 
@@ -220,6 +223,7 @@ function MascotButton({
 					point.x - (box.left + box.width / 2),
 					point.y - (box.top + box.height / 2),
 				);
+				if (trackAcrossPage && distance > MAX_PAGE_GAZE_DECODE_DISTANCE) return;
 				const delay = trackAcrossPage
 					? Math.min(MAX_PAGE_GAZE_DELAY, Math.round(GAZE_DELAY + distance * 0.25))
 					: GAZE_DELAY;
@@ -244,7 +248,7 @@ function MascotButton({
 			}
 			if (!trackPointer || reducedMotion.matches) return;
 			if (trackAcrossPage) {
-				if (finePointer.matches) unsubscribe = subscribeToPagePointer(update);
+				if (finePointer.matches) unsubscribe = subscribeToPagePointer(update, invalidateBox);
 			} else {
 				button.addEventListener("pointermove", moveWithinButton, { passive: true });
 				button.addEventListener("pointerleave", reset);
@@ -474,8 +478,10 @@ function MascotButton({
 				: sprite(directions, lockedFrame.cell)
 			: reaction !== null
 				? sprite(reactions, REACTIONS.indexOf(reaction))
-				: preview && direction === CENTER_CELL
-					? sprite(preview)
+				: preview && (!directionsLoaded || direction === CENTER_CELL)
+					? directionsLoaded
+						? sprite(directions, CENTER_CELL)
+						: sprite(preview)
 					: sprite(directions, direction);
 
 	return (

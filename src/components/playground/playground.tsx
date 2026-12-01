@@ -15,7 +15,7 @@ import { SnippetGenerator } from "@/components/playground/snippet-generator";
 import { ThemeSwitcher } from "@/components/theme/theme-switcher";
 import { Button } from "@/components/ui/button";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
-import { resolveGalleryCharacters, type CatalogCharacter } from "@/data/characters";
+import { resolveGalleryCharacters, type CatalogCharacter } from "@/data/character-types";
 import { useBoopOrder } from "@/hooks/use-boop-order";
 import { useReactionSound } from "@/hooks/use-reaction-sound";
 import { getMascotAssetUrl } from "@/lib/assets";

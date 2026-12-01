@@ -223,14 +223,27 @@ export function BoopdexPanel({
 		return () => window.clearTimeout(timer);
 	}, [confirmingReset]);
 
-	const { boopedCount, seriesProgress, completedSeriesCount } = useMemo(() => {
-		const countsBySeries = new Map<string, number>();
-		let matchedBooped = 0;
+	const boopedCount = useMemo(() => {
+		if (boopedIds.size === 0) return 0;
+		let matched = 0;
+		for (const character of characters) {
+			if (boopedIds.has(character.id)) matched += 1;
+		}
+		return matched;
+	}, [characters, boopedIds]);
 
+	const { seriesProgress, completedSeriesCount } = useMemo(() => {
+		if (!open) {
+			return {
+				seriesProgress: [] as SeriesProgress[],
+				completedSeriesCount: 0,
+			};
+		}
+
+		const countsBySeries = new Map<string, number>();
 		if (boopedIds.size > 0) {
 			for (const character of characters) {
 				if (boopedIds.has(character.id)) {
-					matchedBooped += 1;
 					countsBySeries.set(character.series, (countsBySeries.get(character.series) ?? 0) + 1);
 				}
 			}
@@ -246,11 +259,10 @@ export function BoopdexPanel({
 		}
 
 		return {
-			boopedCount: matchedBooped,
 			seriesProgress: progress,
 			completedSeriesCount: completed,
 		};
-	}, [characters, seriesOptions, boopedIds]);
+	}, [open, characters, seriesOptions, boopedIds]);
 
 	const totalCount = characters.length;
 	const percent = totalCount > 0 ? Math.round((boopedCount / totalCount) * 100) : 0;

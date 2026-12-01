@@ -31,8 +31,8 @@ type Gesture = {
 };
 
 type GridItem = { position: Position; gridIndex: number };
-type State = { gridItems: GridItem[]; isMoving: boolean; isDragging: boolean };
-export type ItemConfig = GridItem & { isMoving: boolean };
+type State = { gridItems: GridItem[] };
+export type ItemConfig = GridItem;
 
 export function getItemIndexForPosition(x: number, y: number): number {
 	// Special case for center
@@ -117,6 +117,7 @@ type ThiingsGridProps = {
 	label: string;
 	describedBy?: string;
 	initialPosition?: Position;
+	onMovingChange?: (moving: boolean) => void;
 };
 
 class ThiingsGrid extends Component<ThiingsGridProps, State> {
@@ -134,9 +135,9 @@ class ThiingsGrid extends Component<ThiingsGridProps, State> {
 			this.gridBounds.columns,
 			this.gridBounds.rows,
 		),
-		isMoving: false,
-		isDragging: false,
 	};
+	private isMoving = false;
+	private isDragging = false;
 	private viewport = createRef<HTMLDivElement>();
 	private plane = createRef<HTMLDivElement>();
 	private resizeObserver: ResizeObserver | null = null;
@@ -164,7 +165,22 @@ class ThiingsGrid extends Component<ThiingsGridProps, State> {
 		this.frame = null;
 		this.coastTime = null;
 		this.gesture = null;
+		this.setDragging(false);
+		this.setMoving(false);
 	}
+
+	private setMoving = (moving: boolean) => {
+		if (this.isMoving === moving) return;
+		this.isMoving = moving;
+		this.props.onMovingChange?.(moving);
+	};
+
+	private setDragging = (dragging: boolean) => {
+		if (this.isDragging === dragging) return;
+		this.isDragging = dragging;
+		const viewport = this.viewport.current;
+		if (viewport) viewport.style.cursor = dragging ? "grabbing" : "grab";
+	};
 
 	public jumpToPosition = (position: Position) => {
 		if (this.frame !== null) {
@@ -179,9 +195,8 @@ class ThiingsGrid extends Component<ThiingsGridProps, State> {
 			x: -position.x * this.props.gridSize,
 			y: -position.y * this.props.gridSize,
 		};
-		this.setState((state) =>
-			state.isMoving || state.isDragging ? { isMoving: false, isDragging: false } : null,
-		);
+		this.setDragging(false);
+		this.setMoving(false);
 		const plane = this.plane.current;
 		if (plane) {
 			plane.style.transform =
@@ -242,7 +257,7 @@ class ThiingsGrid extends Component<ThiingsGridProps, State> {
 			this.coastTime = time;
 			if (Math.hypot(this.velocity.x, this.velocity.y) <= MIN_VELOCITY) {
 				this.coastTime = null;
-				this.setState({ isMoving: false });
+				this.setMoving(false);
 			}
 		}
 
@@ -258,7 +273,7 @@ class ThiingsGrid extends Component<ThiingsGridProps, State> {
 		clearTimeout(this.idleTimer);
 		this.coastTime = null;
 		this.velocity = { x: 0, y: 0 };
-		this.setState((state) => (state.isMoving ? { isMoving: false } : null));
+		this.setMoving(false);
 		const point = { x: event.clientX, y: event.clientY };
 		this.gesture = {
 			pointerId: event.pointerId,
@@ -284,7 +299,8 @@ class ThiingsGrid extends Component<ThiingsGridProps, State> {
 			if (Math.hypot(dx, dy) < DRAG_THRESHOLD) return;
 			gesture.active = true;
 			event.currentTarget.setPointerCapture(event.pointerId);
-			this.setState({ isDragging: true, isMoving: true });
+			this.setDragging(true);
+			this.setMoving(true);
 		}
 
 		const elapsed = Math.max(4, event.timeStamp - gesture.lastTime);
@@ -313,7 +329,8 @@ class ThiingsGrid extends Component<ThiingsGridProps, State> {
 			event.timeStamp - gesture.lastTime <= RELEASE_DELAY &&
 			speed > MIN_VELOCITY &&
 			!window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-		this.setState({ isDragging: false, isMoving: canCoast });
+		this.setDragging(false);
+		this.setMoving(canCoast);
 		if (canCoast) {
 			const scale = Math.min(1, MAX_VELOCITY / speed);
 			this.velocity = { x: this.velocity.x * scale, y: this.velocity.y * scale };
@@ -325,9 +342,9 @@ class ThiingsGrid extends Component<ThiingsGridProps, State> {
 	private panBy = (x: number, y: number) => {
 		this.coastTime = null;
 		this.offset = { x: this.offset.x + x, y: this.offset.y + y };
-		this.setState((state) => (state.isMoving ? null : { isMoving: true }));
+		this.setMoving(true);
 		clearTimeout(this.idleTimer);
-		this.idleTimer = setTimeout(() => this.setState({ isMoving: false }), RELEASE_DELAY);
+		this.idleTimer = setTimeout(() => this.setMoving(false), RELEASE_DELAY);
 		this.schedulePaint();
 	};
 
@@ -356,7 +373,7 @@ class ThiingsGrid extends Component<ThiingsGridProps, State> {
 	};
 
 	render() {
-		const { isDragging, gridItems, isMoving } = this.state;
+		const { gridItems } = this.state;
 		const { gridSize, renderItem, className, label, describedBy } = this.props;
 		return (
 			<div
@@ -371,7 +388,7 @@ class ThiingsGrid extends Component<ThiingsGridProps, State> {
 					inset: 0,
 					touchAction: "pinch-zoom",
 					overflow: "clip",
-					cursor: isDragging ? "grabbing" : "grab",
+					cursor: this.isDragging ? "grabbing" : "grab",
 				}}
 				onPointerDown={this.handlePointerDown}
 				onPointerMove={this.handlePointerMove}
@@ -398,14 +415,16 @@ class ThiingsGrid extends Component<ThiingsGridProps, State> {
 							key={item.gridIndex}
 							style={{
 								position: "absolute",
-								left: `calc(50% + ${(item.position.x - 0.5) * gridSize}px)`,
-								top: `calc(50% + ${(item.position.y - 0.5) * gridSize}px)`,
+								left: "50%",
+								top: "50%",
+								transform: `translate3d(${(item.position.x - 0.5) * gridSize}px, ${(item.position.y - 0.5) * gridSize}px, 0)`,
 								width: gridSize,
 								height: gridSize,
+								contain: "layout style paint",
 								userSelect: "none",
 							}}
 						>
-							{renderItem({ ...item, isMoving })}
+							{renderItem(item)}
 						</div>
 					))}
 				</div>

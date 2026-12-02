@@ -75,6 +75,21 @@
 			"id": "pain",
 			"name": "Pain",
 			"v": "a578e011"
+		},
+		{
+			"id": "deidara",
+			"name": "Deidara",
+			"v": "964dfb3e"
+		},
+		{
+			"id": "kisame",
+			"name": "Kisame Hoshigaki",
+			"v": "679a1661"
+		},
+		{
+			"id": "minato",
+			"name": "Minato Namikaze",
+			"v": "f2187542"
 		}
 	]
 }

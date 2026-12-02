@@ -55,6 +55,16 @@
 			"id": "shidou",
 			"name": "Ryusei Shidou",
 			"v": "251dd464"
+		},
+		{
+			"id": "jinpachi-ego",
+			"name": "Jinpachi Ego",
+			"v": "f8cf6d96"
+		},
+		{
+			"id": "michael-kaiser",
+			"name": "Michael Kaiser",
+			"v": "e0be4b37"
 		}
 	]
 }

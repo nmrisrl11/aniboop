@@ -40,6 +40,26 @@
 			"id": "reiner",
 			"name": "Reiner Braun",
 			"v": "9a1e4ad3"
+		},
+		{
+			"id": "annie",
+			"name": "Annie Leonhart",
+			"v": "7e6bea69"
+		},
+		{
+			"id": "jean",
+			"name": "Jean Kirstein",
+			"v": "db4ff973"
+		},
+		{
+			"id": "sasha",
+			"name": "Sasha Blouse",
+			"v": "c2c44c64"
+		},
+		{
+			"id": "zeke",
+			"name": "Zeke Yeager",
+			"v": "aaa4397d"
 		}
 	]
 }

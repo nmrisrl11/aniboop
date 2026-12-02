@@ -35,6 +35,21 @@
 			"id": "aura",
 			"name": "Aura the Guillotine",
 			"v": "c41f70d0"
+		},
+		{
+			"id": "eisen",
+			"name": "Eisen",
+			"v": "796d7198"
+		},
+		{
+			"id": "flamme",
+			"name": "Flamme",
+			"v": "16bb0eeb"
+		},
+		{
+			"id": "heiter",
+			"name": "Heiter",
+			"v": "deed9b90"
 		}
 	]
 }

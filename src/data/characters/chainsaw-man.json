@@ -25,6 +25,21 @@
 			"id": "power",
 			"name": "Power",
 			"v": "2becd666"
+		},
+		{
+			"id": "angel-devil",
+			"name": "Angel Devil",
+			"v": "ae4ded45"
+		},
+		{
+			"id": "kobeni",
+			"name": "Kobeni Higashiyama",
+			"v": "18d7a642"
+		},
+		{
+			"id": "reze",
+			"name": "Reze",
+			"v": "875562b7"
 		}
 	]
 }

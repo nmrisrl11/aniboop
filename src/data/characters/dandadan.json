@@ -25,6 +25,16 @@
 			"id": "turbo-granny",
 			"name": "Turbo Granny",
 			"v": "1ed52a4c"
+		},
+		{
+			"id": "evil-eye",
+			"name": "Evil Eye",
+			"v": "50e02381"
+		},
+		{
+			"id": "seiko",
+			"name": "Seiko Ayase",
+			"v": "1fec1fd5"
 		}
 	]
 }

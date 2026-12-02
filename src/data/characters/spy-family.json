@@ -20,6 +20,21 @@
 			"id": "yor",
 			"name": "Yor Forger",
 			"v": "9409700e"
+		},
+		{
+			"id": "becky",
+			"name": "Becky Blackbell",
+			"v": "ea952f17"
+		},
+		{
+			"id": "damian",
+			"name": "Damian Desmond",
+			"v": "1b95367b"
+		},
+		{
+			"id": "yuri-briar",
+			"name": "Yuri Briar",
+			"v": "5761bf4a"
 		}
 	]
 }

@@ -35,6 +35,21 @@
 			"id": "wendy",
 			"name": "Wendy Marvell",
 			"v": "5d3c33fa"
+		},
+		{
+			"id": "gajeel",
+			"name": "Gajeel Redfox",
+			"v": "71e577ec"
+		},
+		{
+			"id": "jellal",
+			"name": "Jellal Fernandes",
+			"v": "2fe83110"
+		},
+		{
+			"id": "laxus",
+			"name": "Laxus Dreyar",
+			"v": "3a6515f0"
 		}
 	]
 }

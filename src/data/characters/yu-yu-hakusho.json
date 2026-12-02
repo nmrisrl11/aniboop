@@ -30,6 +30,16 @@
 			"id": "younger-toguro",
 			"name": "Younger Toguro",
 			"v": "7be2f799"
+		},
+		{
+			"id": "botan",
+			"name": "Botan",
+			"v": "12bebd43"
+		},
+		{
+			"id": "genkai",
+			"name": "Genkai",
+			"v": "ef63b04f"
 		}
 	]
 }

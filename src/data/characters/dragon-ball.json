@@ -55,6 +55,21 @@
 			"id": "majin-buu",
 			"name": "Majin Buu",
 			"v": "06e6d5d2"
+		},
+		{
+			"id": "android-18",
+			"name": "Android 18",
+			"v": "6e42f2be"
+		},
+		{
+			"id": "beerus",
+			"name": "Beerus",
+			"v": "97ac876e"
+		},
+		{
+			"id": "goku-black",
+			"name": "Goku Black",
+			"v": "047cfedd"
 		}
 	]
 }

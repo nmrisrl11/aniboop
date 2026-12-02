@@ -90,6 +90,26 @@
 			"id": "shanks",
 			"name": "Shanks",
 			"v": "6158c55a"
+		},
+		{
+			"id": "blackbeard",
+			"name": "Marshall D. Teach",
+			"v": "2e6cd194"
+		},
+		{
+			"id": "boa-hancock",
+			"name": "Boa Hancock",
+			"v": "83dc74d6"
+		},
+		{
+			"id": "katakuri",
+			"name": "Charlotte Katakuri",
+			"v": "f12b07f3"
+		},
+		{
+			"id": "mihawk",
+			"name": "Dracule Mihawk",
+			"v": "8584aa53"
 		}
 	]
 }

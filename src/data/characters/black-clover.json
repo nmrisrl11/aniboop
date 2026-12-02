@@ -30,6 +30,21 @@
 			"id": "yami",
 			"name": "Yami Sukehiro",
 			"v": "eb97c75f"
+		},
+		{
+			"id": "charmy",
+			"name": "Charmy Pappitson",
+			"v": "3bb6733f"
+		},
+		{
+			"id": "mereoleona",
+			"name": "Mereoleona Vermillion",
+			"v": "b46286d2"
+		},
+		{
+			"id": "nacht",
+			"name": "Nacht Faust",
+			"v": "4a83dcc1"
 		}
 	]
 }

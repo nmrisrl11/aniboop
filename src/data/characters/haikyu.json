@@ -45,6 +45,21 @@
 			"id": "yamaguchi",
 			"name": "Tadashi Yamaguchi",
 			"v": "2c727081"
+		},
+		{
+			"id": "bokuto",
+			"name": "Kōtarō Bokuto",
+			"v": "4f9455e4"
+		},
+		{
+			"id": "kuroo",
+			"name": "Tetsurō Kuroo",
+			"v": "6d92cd22"
+		},
+		{
+			"id": "oikawa",
+			"name": "Tōru Oikawa",
+			"v": "d6372ebc"
 		}
 	]
 }

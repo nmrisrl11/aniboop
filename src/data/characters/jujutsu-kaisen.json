@@ -65,6 +65,21 @@
 			"id": "toji",
 			"name": "Toji Fushiguro",
 			"v": "9ccddce9"
+		},
+		{
+			"id": "aoi-todo",
+			"name": "Aoi Todo",
+			"v": "0990f6e6"
+		},
+		{
+			"id": "choso",
+			"name": "Choso",
+			"v": "d5569ef8"
+		},
+		{
+			"id": "jogo",
+			"name": "Jogo",
+			"v": "93c2d8df"
 		}
 	]
 }

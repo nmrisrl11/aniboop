@@ -70,6 +70,21 @@
 			"id": "ulquiorra",
 			"name": "Ulquiorra Cifer",
 			"v": "5275aea0"
+		},
+		{
+			"id": "gin",
+			"name": "Gin Ichimaru",
+			"v": "e48158af"
+		},
+		{
+			"id": "nelliel",
+			"name": "Nelliel Tu Odelschwanck",
+			"v": "c405f227"
+		},
+		{
+			"id": "yhwach",
+			"name": "Yhwach",
+			"v": "ddb6cdc9"
 		}
 	]
 }

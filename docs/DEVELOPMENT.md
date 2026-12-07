@@ -29,7 +29,7 @@ The [VS Code workspace settings](../.vscode/settings.json) configure Oxfmt on sa
 
 Tailwind lint uses [`src/app/globals.css`](../src/app/globals.css) and checks source under `src/`. The CLI and IntelliSense share class extraction settings for `className`, `cn`, `clsx`, and `cva`. Canonical class suggestions and conflicts are warnings by default. Review these even when the command exits successfully. Preview available fixes with `npm run lint:tailwind -- --dry-run`. Oxfmt handles class ordering. See [Tailwind CSS lint rules](../AGENTS.md#tailwind-css-lint) for the project conventions.
 
-The [sync-and-push skill](../.agents/skills/sync-and-push/SKILL.md) documents the repository workflow for synchronizing documentation, preparing a conventional commit, and pushing it.
+Project agent skills live in [`.agents/skills/`](../.agents/skills/), with upstream sources, revisions, and content hashes tracked in [`skills-lock.json`](../skills-lock.json) (ignored by Oxfmt). The [load-project-context](../.agents/skills/load-project-context/SKILL.md) and [sync-and-push](../.agents/skills/sync-and-push/SKILL.md) skills come from [`nmrisrl11/nmrisrl-skills`](https://github.com/nmrisrl11/nmrisrl-skills) (`optimize-mascot` is repository-local). From the repository root, run `npx skills install` to restore locked revisions, `npx skills check` to check for updates, or `npx skills update` to install updates.
 
 ## Testing and CI
 

@@ -28,6 +28,7 @@ pre-commit:
         - ".agents/**"
         - "next-env.d.ts"
         - "package-lock.json"
+        - "skills-lock.json"
       run: npx oxfmt --check {staged_files}
 
 pre-push:

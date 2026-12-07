@@ -17,6 +17,7 @@
 		"build/**",
 		"next-env.d.ts",
 		"package-lock.json",
+		"skills-lock.json",
 		"coverage/**",
 		"playwright-report/**",
 		"test-results/**",

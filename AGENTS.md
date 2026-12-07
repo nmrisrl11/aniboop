@@ -4,7 +4,7 @@
 
 AniBoop is a collection of chibi anime characters designed to react when booped. The homepage is a pannable, virtualized grid backed by the [character catalog](src/data/characters.ts) (assembled from per-series JSON files in [`src/data/characters/`](src/data/characters)). The catalog supports searching by name or series and filtering by series, and character details with sprite sheet downloads open from each grid tile or the catalog (see the [feature blueprint](docs/FEATURE_BLUEPRINT.md)).
 
-For a fresh agent conversation, use the [project context workflow](docs/HANDOFF.md) to load the codebase map and check the current checkout.
+For a fresh agent conversation, use the [load-project-context skill](.agents/skills/load-project-context/SKILL.md) and the [project context workflow](docs/HANDOFF.md) to load the codebase map and check the current checkout.
 
 <!-- BEGIN:nextjs-agent-rules -->
 

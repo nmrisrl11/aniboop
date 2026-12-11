@@ -48,11 +48,14 @@ npm run dev
 
 Open [localhost:3000](http://localhost:3000). Run `npm run lint:all`, `npm run format:check`, and `npm run test:unit` for code and unit checks, or `npm run build` followed by `npm run test:e2e` for a production build and end-to-end tests.
 
+The production site uses Vercel Web Analytics for pageviews and PostHog for aggregate sprite sheet downloads, sticker exports, and Playground component downloads. Export tracking honors Global Privacy Control and Do Not Track. See the [analytics setup and event list](docs/DEVELOPMENT.md#posthog-analytics).
+
 ## Tech stack
 
 | Area          | Stack                                                                                   |
 | ------------- | --------------------------------------------------------------------------------------- |
-| App           | Next.js 16 App Router, React 19, TypeScript, Turbopack, nuqs, and Vercel Analytics      |
+| App           | Next.js 16 App Router, React 19, TypeScript, Turbopack, and nuqs                        |
+| Analytics     | Vercel Web Analytics and PostHog HTTP capture                                           |
 | Interface     | Tailwind CSS 4, shadcn/ui with Radix primitives & Vaul drawer, Lucide, next-themes      |
 | Code examples | shadcn Code Block with Shiki syntax highlighting                                        |
 | Code quality  | Oxlint, Next.js ESLint, Tailwind CSS lint, and Oxfmt                                    |

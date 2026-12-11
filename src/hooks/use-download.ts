@@ -1,5 +1,6 @@
 "use client";
 
+import { trackAnalytics, type SheetDownloadAnalytics } from "@/lib/analytics";
 import type { SheetFormat } from "@/lib/assets";
 import { useCallback, useRef, useState } from "react";
 
@@ -8,13 +9,12 @@ const BLOB_REVOKE_DELAY_MS = 5000;
 export type DownloadOptions = {
 	fallbackUrl?: string;
 	format?: SheetFormat;
+	analytics?: SheetDownloadAnalytics;
 };
 
-export type DownloadBatchItem = {
+export type DownloadBatchItem = DownloadOptions & {
 	url: string;
 	filename: string;
-	fallbackUrl?: string;
-	format?: SheetFormat;
 };
 
 function triggerBlobDownload(blob: Blob, filename: string) {
@@ -96,17 +96,17 @@ async function prepareDownloadPayload(
 	blob: Blob,
 	filename: string,
 	format: SheetFormat = "webp",
-): Promise<{ blob: Blob; filename: string }> {
+): Promise<{ blob: Blob; filename: string; format: SheetFormat }> {
 	if (format !== "png") {
-		return { blob, filename };
+		return { blob, filename, format };
 	}
 
 	try {
 		const pngBlob = await convertBlobToPng(blob);
-		return { blob: pngBlob, filename };
+		return { blob: pngBlob, filename, format };
 	} catch {
 		// Fall back to the original WebP blob if canvas PNG encoding fails.
-		return { blob, filename: filename.replace(/\.png$/i, ".webp") };
+		return { blob, filename: filename.replace(/\.png$/i, ".webp"), format: "webp" };
 	}
 }
 
@@ -129,18 +129,26 @@ export function useDownload() {
 		async (url: string, filename: string, options?: DownloadOptions) => {
 			if (inFlightRef.current.has(url)) return false;
 			markDownloading(url, true);
-			try {
-				const rawBlob = await fetchValidBlob(url);
+			const downloadFrom = async (sourceUrl: string) => {
+				const rawBlob = await fetchValidBlob(sourceUrl);
 				const payload = await prepareDownloadPayload(rawBlob, filename, options?.format);
 				triggerBlobDownload(payload.blob, payload.filename);
+				if (options?.analytics) {
+					trackAnalytics({
+						event: "aniboop_sheet_download",
+						...options.analytics,
+						format: payload.format,
+					});
+				}
+			};
+			try {
+				await downloadFrom(url);
 				return true;
 			} catch {
 				const fallbackUrl = options?.fallbackUrl;
 				if (fallbackUrl && fallbackUrl !== url) {
 					try {
-						const fallbackBlob = await fetchValidBlob(fallbackUrl);
-						const payload = await prepareDownloadPayload(fallbackBlob, filename, options?.format);
-						triggerBlobDownload(payload.blob, payload.filename);
+						await downloadFrom(fallbackUrl);
 						return true;
 					} catch {
 						// Fall through to opening the URL directly.
@@ -163,11 +171,8 @@ export function useDownload() {
 	const downloadMultiple = useCallback(
 		async (items: readonly DownloadBatchItem[]) => {
 			for (let index = 0; index < items.length; index++) {
-				const item = items[index];
-				await downloadFile(item.url, item.filename, {
-					fallbackUrl: item.fallbackUrl,
-					format: item.format,
-				});
+				const { url, filename, ...options } = items[index];
+				await downloadFile(url, filename, options);
 				if (index < items.length - 1) {
 					// Brief pause to prevent browser popup block on multiple downloads
 					await new Promise((resolve) => window.setTimeout(resolve, 250));

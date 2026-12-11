@@ -1,5 +1,6 @@
 "use client";
 
+import { trackAnalytics } from "@/lib/analytics";
 import type { StickerPose, StickerRenderInput } from "@/lib/sticker-generator";
 import { useCallback, useEffect, useRef, useState } from "react";
 
@@ -107,6 +108,11 @@ export function useStickerCopy() {
 						"image/png": blobPromise,
 					}),
 				]);
+				trackAnalytics({
+					event: "aniboop_sticker_export",
+					character_id: character.id,
+					method: "copy",
+				});
 
 				if (!mountedRef.current || requestIdRef.current !== requestId) return true;
 				setStatus("copied");

@@ -78,3 +78,17 @@ Copy `.env.example` to `.env.local` to customize settings during local developme
 See the [SEO and site discovery guide](SEO.md) for domain verification and the [R2 storage guide](R2_STORAGE.md) for Cloudflare R2 setup, CORS, and sync workflows.
 
 The [gallery assets guide](GALLERY_ASSETS.md#adding-a-mascot) covers Python requirements, adding a mascot, and regenerating individual assets.
+
+## PostHog analytics
+
+AniBoop’s Vercel **Production** environment uses the shared PostHog project token (`phc_…`) as the server-side `POSTHOG_PROJECT_TOKEN`. Set `POSTHOG_HOST=https://eu.i.posthog.com` for EU Cloud. US Cloud defaults to `https://us.i.posthog.com`. These variables take effect on the next deployment. Leave the token unset to disable delivery. `npm run dev` skips capture in the browser. Vercel Preview can receive the browser’s export POST, then exits before forwarding it. The Playwright server starts with an empty token.
+
+Open **AniBoop Exports** in the shared PostHog project. The dashboard has export totals, daily exports, export options, and top characters. Each insight sets its own rolling 30-day window and includes `WHERE properties.app = 'aniboop'` in its SQL editor. The Dashboard Filters menu does not show the SQL predicate. DoomBooth’s export history uses the separate `booth_export` event.
+
+| Event                        | Breakdowns                                                                         |
+| ---------------------------- | ---------------------------------------------------------------------------------- |
+| `aniboop_sheet_download`     | `sheet_type`, `format`, `requested_size`, `character_id`, `series`, or `selection` |
+| `aniboop_sticker_export`     | `method` (`download`, `copy`, or `share`), `character_id`, or `series`             |
+| `aniboop_component_download` | `format` (`tsx`)                                                                   |
+
+After a production deployment, start one sprite sheet download and check PostHog’s live events for `aniboop_sheet_download` with `app=aniboop`. **Download both** emits one event per sheet started. `format` reflects the actual PNG or WebP output and `requested_size` reflects the selected resolution, including when a smaller fallback is served. The event measures the handoff to the browser’s download manager. Check live events to verify ingestion before relying on dashboard totals.

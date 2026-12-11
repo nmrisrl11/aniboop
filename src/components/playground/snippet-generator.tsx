@@ -21,6 +21,7 @@ import {
 } from "@/components/ui/select";
 import { useDownload } from "@/hooks/use-download";
 import { useHighlightedCode } from "@/hooks/use-highlighted-code";
+import { trackAnalytics } from "@/lib/analytics";
 import {
 	buildMascotSnippet,
 	DEFAULT_SNIPPET_PAYOFFS,
@@ -109,6 +110,7 @@ export function SnippetGenerator({
 	const handleDownloadComponent = useCallback(async () => {
 		const { MASCOT_SOURCE_CODE } = await import("@/components/mascot-guide/mascot-source");
 		downloadText(MASCOT_SOURCE_CODE, "mascot.tsx", "text/typescript");
+		trackAnalytics({ event: "aniboop_component_download" });
 	}, [downloadText]);
 
 	const isDefaultPayoffs =

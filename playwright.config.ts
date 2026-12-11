@@ -30,6 +30,7 @@ export default defineConfig({
 			...process.env,
 			NEXT_PUBLIC_R2_ASSETS_URL: "",
 			NEXT_PUBLIC_R2_URL: "",
+			POSTHOG_PROJECT_TOKEN: "",
 		},
 	},
 });

@@ -545,7 +545,7 @@ export async function shareStickerPng(
 		return true;
 	} catch (error) {
 		if (error instanceof DOMException && error.name === "AbortError") {
-			return true;
+			return false;
 		}
 		throw error;
 	}

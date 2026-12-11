@@ -244,12 +244,24 @@ export function CharacterDetailsContent({
 				filename: directionsAsset.filename,
 				fallbackUrl: galleryDirections,
 				format,
+				analytics: {
+					character_id: id,
+					sheet_type: "directions",
+					requested_size: quality,
+					selection: "both",
+				},
 			},
 			{
 				url: reactionsAsset.url,
 				filename: reactionsAsset.filename,
 				fallbackUrl: reactions,
 				format,
+				analytics: {
+					character_id: id,
+					sheet_type: "reactions",
+					requested_size: quality,
+					selection: "both",
+				},
 			},
 		]);
 	};
@@ -383,6 +395,12 @@ export function CharacterDetailsContent({
 										onDownload(directionsAsset.url, directionsAsset.filename, {
 											fallbackUrl: galleryDirections,
 											format,
+											analytics: {
+												character_id: id,
+												sheet_type: "directions",
+												requested_size: quality,
+												selection: "single",
+											},
 										})
 									}
 								/>
@@ -398,6 +416,12 @@ export function CharacterDetailsContent({
 										onDownload(reactionsAsset.url, reactionsAsset.filename, {
 											fallbackUrl: reactions,
 											format,
+											analytics: {
+												character_id: id,
+												sheet_type: "reactions",
+												requested_size: quality,
+												selection: "single",
+											},
 										})
 									}
 								/>

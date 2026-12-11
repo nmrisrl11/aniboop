@@ -5,6 +5,7 @@ import { BloomImageLoader } from "@/components/ui/image-loader";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import type { GalleryCharacter } from "@/data/characters";
 import { useStickerCopy } from "@/hooks/use-sticker-copy";
+import { trackAnalytics } from "@/lib/analytics";
 import { brand } from "@/lib/brand";
 import { decodeImage, isImageDecoded } from "@/lib/image-decode";
 import {
@@ -170,10 +171,15 @@ export function CharacterStickerStudio({ character }: { character: GalleryCharac
 		let blob: Blob | null = !rendering && renderedBlob ? renderedBlob : null;
 		try {
 			blob ??= await generateStickerBlob(renderInput, { pose });
-			await shareStickerPng(blob, filename, name);
+			if (await shareStickerPng(blob, filename, name)) {
+				trackAnalytics({ event: "aniboop_sticker_export", character_id: id, method: "share" });
+			}
 		} catch {
 			blob ??= await generateStickerBlob(renderInput, { pose }).catch(() => null);
-			if (blob) downloadStickerPng(blob, filename);
+			if (blob) {
+				downloadStickerPng(blob, filename);
+				trackAnalytics({ event: "aniboop_sticker_export", character_id: id, method: "download" });
+			}
 		} finally {
 			if (mountedRef.current) {
 				setSharing(false);
@@ -190,6 +196,7 @@ export function CharacterStickerStudio({ character }: { character: GalleryCharac
 					);
 		if (blob) {
 			downloadStickerPng(blob, filename);
+			trackAnalytics({ event: "aniboop_sticker_export", character_id: id, method: "download" });
 		}
 	};
 
